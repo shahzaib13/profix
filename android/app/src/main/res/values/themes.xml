@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The one app theme. Material 3, light only. -->
+    <style name="Theme.ProFix" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">@color/surface</item>
+        <item name="colorPrimaryContainer">@color/brand_soft</item>
+        <item name="colorOnPrimaryContainer">@color/brand_ink</item>
+        <item name="colorSecondary">@color/brand</item>
+        <item name="colorSecondaryContainer">@color/brand_soft</item>
+        <item name="colorOnSecondaryContainer">@color/brand_ink</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_2</item>
+        <item name="colorSurfaceContainerLowest">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/canvas</item>
+        <item name="colorSurfaceContainer">@color/canvas</item>
+        <item name="colorOutline">@color/line_strong</item>
+        <item name="colorOutlineVariant">@color/line</item>
+        <item name="colorError">@color/danger</item>
+        <item name="android:colorBackground">@color/canvas</item>
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:statusBarColor">@color/canvas</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+        <!-- One font everywhere -->
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+        <item name="textAppearanceHeadlineMedium">@style/Text.Title</item>
+        <item name="textAppearanceTitleLarge">@style/Text.Heading</item>
+        <item name="textAppearanceTitleMedium">@style/Text.CardTitle</item>
+        <item name="textAppearanceBodyLarge">@style/Text.Body</item>
+        <item name="textAppearanceBodyMedium">@style/Text.Meta</item>
+        <item name="textAppearanceLabelLarge">@style/Text.Button</item>
+    </style>
+
+    <!-- Text styles. Use these in layouts with android:textAppearance="@style/Text.Title" -->
+    <style name="Text.Title" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="Text.Heading" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="Text.CardTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="Text.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/jakarta_regular</item>
+        <item name="fontFamily">@font/jakarta_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/ink_2</item>
+    </style>
+    <style name="Text.Meta" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/jakarta_medium</item>
+        <item name="fontFamily">@font/jakarta_medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ink_3</item>
+    </style>
+    <style name="Text.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>
