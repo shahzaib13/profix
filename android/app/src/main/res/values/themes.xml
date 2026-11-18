@@ -32,6 +32,68 @@
         <item name="textAppearanceBodyLarge">@style/Text.Body</item>
         <item name="textAppearanceBodyMedium">@style/Text.Meta</item>
         <item name="textAppearanceLabelLarge">@style/Text.Button</item>
+
+        <!-- Default look of buttons, cards and chips -->
+        <item name="materialButtonStyle">@style/Widget.ProFix.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.ProFix.Card</item>
+        <item name="chipStyle">@style/Widget.ProFix.Chip</item>
+    </style>
+
+    <!-- Main button: brand blue, 52dp high, 12dp corners -->
+    <style name="Widget.ProFix.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:textAppearance">@style/Text.Button</item>
+    </style>
+
+    <!-- Second button, e.g. Reject: white with a border -->
+    <style name="Widget.ProFix.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="strokeColor">@color/line_strong</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textAppearance">@style/Text.Button</item>
+    </style>
+
+    <!-- White card with a thin border and no shadow -->
+    <style name="Widget.ProFix.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="strokeColor">@color/line</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Small rounded status label, e.g. "Pending". Colours are set in StatusChip.java -->
+    <style name="StatusPill">
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textAppearance">@style/Text.Meta</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Sort and filter pills -->
+    <style name="Widget.ProFix.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">50dp</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
+        <item name="textStartPadding">4dp</item>
+        <item name="textEndPadding">4dp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textAppearance">@style/Text.Chip</item>
     </style>
 
     <style name="Widget.ProFix.TextView" parent="Widget.AppCompat.TextView">
@@ -69,6 +131,19 @@
         <item name="fontFamily">@font/jakarta_medium</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/ink_3</item>
+    </style>
+    <style name="Text.Overline" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">@color/ink_3</item>
+    </style>
+    <style name="Text.Chip" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textSize">14sp</item>
     </style>
     <style name="Text.Button" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:fontFamily">@font/jakarta_semibold</item>

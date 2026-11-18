@@ -19,5 +19,9 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".customer.CustomerHomeActivity" />
+        <activity android:name=".customer.TechnicianListActivity" />
+        <activity android:name=".booking.BookingDetailActivity" />
+
     </application>
 </manifest>

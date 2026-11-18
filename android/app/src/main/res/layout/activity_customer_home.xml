@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Customer home: greeting, current booking, the 3 services and My bookings -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas"
+    android:fitsSystemWindows="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <!-- Top bar: logo, app name and the user's initials -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_icon_tile"
+                android:backgroundTint="@color/brand"
+                android:contentDescription="@null"
+                android:padding="7dp"
+                android:src="@drawable/ic_handyman_filled"
+                app:tint="@color/surface" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textAppearance="@style/Text.Heading" />
+
+            <TextView
+                android:id="@+id/text_avatar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_circle"
+                android:gravity="center"
+                android:textAppearance="@style/Text.CardTitle"
+                android:textColor="@color/brand_ink" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/text_greeting"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:textAppearance="@style/Text.Body" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/home_title"
+            android:textAppearance="@style/Text.Title" />
+
+        <!-- Current booking banner (hidden when the customer has no active booking) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_current_booking"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_large"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/brand"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/your_booking"
+                            android:textAppearance="@style/Text.Overline"
+                            android:textColor="@color/brand_soft" />
+
+                        <TextView
+                            android:id="@+id/text_booking_status"
+                            style="@style/StatusPill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/text_booking_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textAppearance="@style/Text.CardTitle"
+                        android:textColor="@color/surface"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/text_booking_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:textAppearance="@style/Text.Meta"
+                        android:textColor="@color/brand_soft"
+                        app:drawableStartCompat="@drawable/ic_small_schedule"
+                        app:drawableTint="@color/brand_soft" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/surface" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/services"
+            android:textAppearance="@style/Text.Heading" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="12dp"
+            android:text="@string/services_hint"
+            android:textAppearance="@style/Text.Meta" />
+
+        <!-- The three service categories. Each one uses the same small layout. -->
+        <include
+            android:id="@+id/card_plumbing"
+            layout="@layout/item_category" />
+
+        <include
+            android:id="@+id/card_ac"
+            layout="@layout/item_category" />
+
+        <include
+            android:id="@+id/card_electrical"
+            layout="@layout/item_category" />
+
+        <include
+            android:id="@+id/card_my_bookings"
+            layout="@layout/item_category" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:text="@string/direct_hiring"
+            android:textAppearance="@style/Text.Meta"
+            app:drawableStartCompat="@drawable/ic_small_verified"
+            app:drawableTint="@color/brand" />
+    </LinearLayout>
+</ScrollView>

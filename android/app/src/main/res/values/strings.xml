@@ -2,4 +2,73 @@
 <resources>
     <string name="app_name">ProFix</string>
     <string name="tagline">Trusted home repair in Sahiwal</string>
+    <string name="back">Back</string>
+
+    <!-- Customer home -->
+    <string name="greeting">Assalam-o-Alaikum, %1$s</string>
+    <string name="home_title">What needs fixing today?</string>
+    <string name="your_booking">Your booking</string>
+    <string name="booking_with">%1$s with %2$s</string>
+    <string name="services">Services</string>
+    <string name="services_hint">Choose a service to see technicians near you</string>
+    <string name="plumbing">Plumbing</string>
+    <string name="plumbing_hint">Leaks, pipes, drains, geysers, water motors</string>
+    <string name="ac_repair">AC Repair &amp; Service</string>
+    <string name="ac_repair_hint">Cooling problems, gas refill, cleaning, installation</string>
+    <string name="electrical">Electrical</string>
+    <string name="electrical_hint">Wiring, switches, breakers, fans and lights, UPS</string>
+    <string name="my_bookings">My bookings</string>
+    <string name="my_bookings_hint">See all your requests and their status</string>
+    <string name="direct_hiring">You hire the technician directly. No middleman.</string>
+
+    <!-- Technician list -->
+    <string name="technicians_in_sahiwal">Technicians in Sahiwal</string>
+    <string name="sort_top_rated">Top rated</string>
+    <string name="sort_lowest_price">Lowest price</string>
+    <string name="sort_experience">Experience</string>
+    <string name="filter_four_stars">4★ &amp; up</string>
+    <string name="new_technician">New</string>
+    <string name="price">Rs %1$,d</string>
+    <string name="years_experience">%1$d yrs experience</string>
+    <string name="no_technicians">No technicians found</string>
+    <string name="no_technicians_hint">Try removing the 4★ filter, or check again later.</string>
+    <plurals name="review_count">
+        <item quantity="one">(%d review)</item>
+        <item quantity="other">(%d reviews)</item>
+    </plurals>
+
+    <!-- Booking detail -->
+    <string name="booking">Booking</string>
+    <string name="requested_on">Requested %1$s</string>
+    <string name="progress">Progress</string>
+    <string name="details">Details</string>
+    <string name="problem">Problem</string>
+    <string name="address">Address</string>
+    <string name="date_time">Date &amp; time</string>
+    <string name="date_time_value">%1$s, %2$s</string>
+    <string name="technician">Technician</string>
+    <string name="customer">Customer</string>
+    <string name="accept">Accept</string>
+    <string name="reject">Reject</string>
+    <string name="start_job">Start job</string>
+    <string name="mark_completed">Mark as completed</string>
+    <string name="rate_job">Rate this job</string>
+    <string name="rejected_message">The technician could not take this job. Please choose another technician.</string>
+
+    <!-- Status names -->
+    <string name="status_pending">Pending</string>
+    <string name="status_accepted">Accepted</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_rejected">Rejected</string>
+
+    <!-- Status steps on the booking screen -->
+    <string name="step_sent">Request sent</string>
+    <string name="step_sent_hint">Waiting for the technician to accept</string>
+    <string name="step_accepted">Accepted</string>
+    <string name="step_accepted_hint">The technician will come at the chosen time</string>
+    <string name="step_in_progress">Work in progress</string>
+    <string name="step_in_progress_hint">The technician is working on it</string>
+    <string name="step_completed">Completed</string>
+    <string name="step_completed_hint">Job done. You can rate the technician</string>
 </resources>

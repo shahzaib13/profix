@@ -123,7 +123,7 @@ profix/
 Coding rules:
 - One screen = one Activity + one layout. Names match: `LoginActivity` ↔ `activity_login.xml`; list row `TechnicianAdapter` ↔ `item_technician.xml`.
 - `findViewById` (no data binding). Firebase calls stay in the Activity with `addOnSuccessListener` / `addOnFailureListener`.
-- Models are plain classes: fields, an empty constructor, getters (Firestore needs these). No logic inside.
+- Models are plain classes: public fields and an empty constructor (Firestore fills public fields by name). No getters, almost no logic.
 - Every text the user sees lives in `strings.xml`; every colour in `colors.xml`.
 - Comments: one short line above anything not obvious, in plain English.
 - Every Firebase call shows a loading state and, on failure, a short readable message (Snackbar).
