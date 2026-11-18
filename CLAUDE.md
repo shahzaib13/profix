@@ -16,6 +16,7 @@ Android app in **Java** for a home-repair marketplace: customers find plumbers, 
 
 ## Commands (run from `android/`)
 - Environment: `export JAVA_HOME=/opt/homebrew/opt/openjdk@17 ANDROID_HOME=/opt/homebrew/share/android-commandlinetools`
+- Start the emulator (no window, Pixel 7, Android 36): `$ANDROID_HOME/emulator/emulator -avd profix -no-window -no-audio -no-boot-anim -no-snapshot-save -memory 2048 -gpu swiftshader_indirect &`
 - Build: `gradle assembleDebug` (APK in `app/build/outputs/apk/debug/`)
 - Install on the running emulator: `$ANDROID_HOME/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk`
 - Screenshot: `$ANDROID_HOME/platform-tools/adb exec-out screencap -p > shot.png`

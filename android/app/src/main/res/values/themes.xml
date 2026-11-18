@@ -23,15 +23,19 @@
         <item name="android:statusBarColor">@color/canvas</item>
         <item name="android:windowLightStatusBar">true</item>
 
-        <!-- One font everywhere -->
-        <item name="android:fontFamily">@font/jakarta</item>
-        <item name="fontFamily">@font/jakarta</item>
+        <!-- One font everywhere: plain TextViews get Text.Body, others use the styles below.
+             (A theme-wide fontFamily would override the bold styles, so it is not set here.) -->
+        <item name="android:textViewStyle">@style/Widget.ProFix.TextView</item>
         <item name="textAppearanceHeadlineMedium">@style/Text.Title</item>
         <item name="textAppearanceTitleLarge">@style/Text.Heading</item>
         <item name="textAppearanceTitleMedium">@style/Text.CardTitle</item>
         <item name="textAppearanceBodyLarge">@style/Text.Body</item>
         <item name="textAppearanceBodyMedium">@style/Text.Meta</item>
         <item name="textAppearanceLabelLarge">@style/Text.Button</item>
+    </style>
+
+    <style name="Widget.ProFix.TextView" parent="Widget.AppCompat.TextView">
+        <item name="android:textAppearance">@style/Text.Body</item>
     </style>
 
     <!-- Text styles. Use these in layouts with android:textAppearance="@style/Text.Title" -->
