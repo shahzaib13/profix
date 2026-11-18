@@ -19,8 +19,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Login and register. adjustResize keeps the form above the keyboard. -->
+        <activity android:name=".auth.LoginActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".auth.RegisterActivity" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Customer screens -->
         <activity android:name=".customer.CustomerHomeActivity" />
         <activity android:name=".customer.TechnicianListActivity" />
+        <activity android:name=".customer.TechnicianProfileActivity" />
+        <activity android:name=".customer.BookingFormActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".customer.MyBookingsActivity" />
+
+        <!-- Technician screens -->
+        <activity android:name=".technician.TechnicianHomeActivity" />
+        <activity android:name=".technician.EditProfileActivity" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Used by both -->
         <activity android:name=".booking.BookingDetailActivity" />
 
     </application>

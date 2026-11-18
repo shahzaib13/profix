@@ -28,6 +28,7 @@
         <item name="android:textViewStyle">@style/Widget.ProFix.TextView</item>
         <item name="textAppearanceHeadlineMedium">@style/Text.Title</item>
         <item name="textAppearanceTitleLarge">@style/Text.Heading</item>
+        <item name="textAppearanceHeadlineSmall">@style/Text.Heading</item>
         <item name="textAppearanceTitleMedium">@style/Text.CardTitle</item>
         <item name="textAppearanceBodyLarge">@style/Text.Body</item>
         <item name="textAppearanceBodyMedium">@style/Text.Meta</item>
@@ -37,6 +38,7 @@
         <item name="materialButtonStyle">@style/Widget.ProFix.Button</item>
         <item name="materialCardViewStyle">@style/Widget.ProFix.Card</item>
         <item name="chipStyle">@style/Widget.ProFix.Chip</item>
+        <item name="textInputStyle">@style/Widget.ProFix.TextInput</item>
     </style>
 
     <!-- Main button: brand blue, 52dp high, 12dp corners -->
@@ -59,6 +61,16 @@
         <item name="android:textAppearance">@style/Text.Button</item>
     </style>
 
+    <!-- Text fields: outlined box with 12dp corners -->
+    <style name="Widget.ProFix.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/radius_button</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_button</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_button</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_button</item>
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="startIconTint">@color/ink_3</item>
+    </style>
+
     <!-- White card with a thin border and no shadow -->
     <style name="Widget.ProFix.Card" parent="Widget.Material3.CardView.Outlined">
         <item name="cardCornerRadius">@dimen/radius_card</item>
@@ -78,6 +90,30 @@
         <item name="android:textAppearance">@style/Text.Meta</item>
         <item name="android:fontFamily">@font/jakarta_bold</item>
         <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Card you can select, e.g. "I need a repair" on Register: blue border and tick when chosen -->
+    <style name="Widget.ProFix.ChoiceCard" parent="Widget.ProFix.Card">
+        <item name="android:checkable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="strokeColor">@color/chip_stroke</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="cardBackgroundColor">@color/chip_bg</item>
+        <item name="checkedIcon">@drawable/ic_check_circle_filled</item>
+        <item name="checkedIconTint">@color/brand</item>
+        <item name="checkedIconSize">22dp</item>
+        <item name="checkedIconMargin">10dp</item>
+    </style>
+
+    <!-- Bold label above a form field, e.g. "What is the problem?" -->
+    <style name="FormLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/screen_padding</item>
+        <item name="android:layout_marginEnd">@dimen/screen_padding</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textAppearance">@style/Text.CardTitle</item>
     </style>
 
     <!-- Sort and filter pills -->

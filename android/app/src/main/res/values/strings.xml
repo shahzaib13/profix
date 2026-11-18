@@ -28,12 +28,19 @@
     <string name="filter_four_stars">4★ &amp; up</string>
     <string name="new_technician">New</string>
     <string name="price">Rs %1$,d</string>
-    <string name="years_experience">%1$d yrs experience</string>
     <string name="no_technicians">No technicians found</string>
     <string name="no_technicians_hint">Try removing the 4★ filter, or check again later.</string>
     <plurals name="technician_count">
         <item quantity="one">%d technician in Sahiwal</item>
         <item quantity="other">%d technicians in Sahiwal</item>
+    </plurals>
+    <plurals name="years_experience">
+        <item quantity="one">%d yr experience</item>
+        <item quantity="other">%d yrs experience</item>
+    </plurals>
+    <plurals name="experience_short">
+        <item quantity="one">%d yr</item>
+        <item quantity="other">%d yrs</item>
     </plurals>
     <plurals name="review_count">
         <item quantity="one">(%d review)</item>
@@ -74,4 +81,107 @@
     <string name="step_in_progress_hint">The technician is working on it</string>
     <string name="step_completed">Completed</string>
     <string name="step_completed_hint">Job done. You can rate the technician</string>
+
+    <!-- Login and register -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Log in to book or manage repairs</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="log_in">Log in</string>
+    <string name="no_account">New to ProFix?</string>
+    <string name="create_account">Create account</string>
+    <string name="register_title">Create your account</string>
+    <string name="register_subtitle">Choose how you will use ProFix</string>
+    <string name="role_customer">I need a repair</string>
+    <string name="role_technician">I am a technician</string>
+    <string name="full_name">Full name</string>
+    <string name="phone">Phone number</string>
+    <string name="phone_hint">03001234567</string>
+    <string name="password_hint">At least 6 characters</string>
+    <string name="have_account">Already have an account?</string>
+    <string name="log_out">Log out</string>
+    <string name="edit_profile">Edit profile</string>
+
+    <!-- Form errors -->
+    <string name="error_required">Please fill this in</string>
+    <string name="error_email">Enter a valid email, e.g. ali@gmail.com</string>
+    <string name="error_password_short">Password must be at least 6 characters</string>
+    <string name="error_phone">Enter an 11-digit number starting with 03</string>
+    <string name="error_login">Email or password is wrong</string>
+    <string name="error_email_taken">An account with this email already exists</string>
+    <string name="error_rate">Enter your rate in rupees</string>
+    <string name="error_problem_short">Describe the problem in a few more words</string>
+    <string name="error_choose_category">Choose your service</string>
+    <string name="error_choose_date_time">Choose a date and a time</string>
+    <string name="error_choose_stars">Tap the stars to give a rating</string>
+
+    <!-- Technician profile (edit) -->
+    <string name="setup_title">Set up your profile</string>
+    <string name="setup_subtitle">Customers see this when they compare technicians</string>
+    <string name="your_service">Your service</string>
+    <string name="your_rate">Your rate</string>
+    <string name="rate_rupees">Rate (Rs)</string>
+    <string name="per_visit">per visit</string>
+    <string name="per_hour">per hour</string>
+    <string name="experience_years">Years of experience</string>
+    <string name="area">Area in Sahiwal</string>
+    <string name="area_hint">e.g. Farid Town</string>
+    <string name="about_you">About you</string>
+    <string name="about_hint">What you fix, your tools, when you are free</string>
+    <string name="save_profile">Save profile</string>
+    <string name="profile_saved">Profile saved</string>
+
+    <!-- Technician home -->
+    <string name="your_requests">Your requests</string>
+    <string name="rating">Rating</string>
+    <string name="jobs_done">Jobs done</string>
+    <string name="your_rate_short">Your rate</string>
+    <string name="tab_with_count">%1$s (%2$d)</string>
+    <string name="tab_new">New</string>
+    <string name="tab_active">Active</string>
+    <string name="tab_done">Done</string>
+    <string name="no_requests">No requests here</string>
+    <string name="no_requests_hint">New booking requests from customers will appear here.</string>
+
+    <!-- Technician profile (public) -->
+    <string name="reviews">Reviews</string>
+    <string name="about">About</string>
+    <string name="no_reviews">No reviews yet</string>
+    <string name="no_reviews_hint">Be the first to hire and rate this technician.</string>
+    <string name="request_booking">Request booking</string>
+    <string name="experience_label">Experience</string>
+    <string name="category_in_area">%1$s · %2$s</string>
+
+    <!-- Booking form -->
+    <string name="book_title">Request booking</string>
+    <string name="describe_problem">What is the problem?</string>
+    <string name="problem_hint">e.g. Kitchen tap is leaking and the pipe under the sink is wet</string>
+    <string name="your_address">Your address</string>
+    <string name="address_hint">House, street, area</string>
+    <string name="choose_date">Choose a day</string>
+    <string name="choose_time">Choose a time</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="send_request">Send request</string>
+    <string name="request_sent">Request sent to %1$s</string>
+    <string name="pay_note">You pay the technician directly after the job.</string>
+
+    <!-- My bookings -->
+    <string name="no_bookings">No bookings yet</string>
+    <string name="no_bookings_hint">Choose a service on the home screen to book a technician.</string>
+    <string name="booking_row_title">%1$s · %2$s</string>
+
+    <!-- Booking actions -->
+    <string name="reject_confirm_title">Reject this request?</string>
+    <string name="reject_confirm_text">The customer will see that you could not take the job.</string>
+    <string name="complete_confirm_title">Mark as completed?</string>
+    <string name="complete_confirm_text">Do this only after the work is finished. The customer can then rate you.</string>
+    <string name="cancel">Cancel</string>
+    <string name="status_changed">Status: %1$s</string>
+    <string name="rate_title">Rate %1$s</string>
+    <string name="rate_comment">Comment (optional)</string>
+    <string name="rate_comment_hint">How was the work?</string>
+    <string name="submit">Submit</string>
+    <string name="thanks_rating">Thanks for your rating</string>
+    <string name="you_rated">You rated this job</string>
 </resources>

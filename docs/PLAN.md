@@ -1,6 +1,6 @@
 # ProFix: Build Plan (Android, Java)
 
-Status (2026-11-16): draft, waiting for the user's OK.
+Status (2026-11-18): Phases 0-5 built without Firebase (data in `TempDatabase.java`, DECISIONS 2026-11-18). Left: Firebase, security rules, test table, APK.
 Type: a course assignment for Virtual Systems & Services, **not an FYP**. Keep it small, simple and finished.
 
 Sources:

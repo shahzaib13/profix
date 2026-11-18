@@ -12,7 +12,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.profix.app.Constants;
 import com.profix.app.R;
-import com.profix.app.SampleData;
+import com.profix.app.TempDatabase;
 import com.profix.app.adapter.TechnicianAdapter;
 import com.profix.app.model.Technician;
 
@@ -55,8 +55,8 @@ public class TechnicianListActivity extends AppCompatActivity {
         sortGroup.setOnCheckedStateChangeListener((group, checkedIds) -> showList());
         fourStarsChip.setOnCheckedChangeListener((chip, isChecked) -> showList());
 
-        // TODO Phase 3: load from Firestore, technicians where category == this category
-        allTechnicians = SampleData.technicians(category);
+        // TODO Firebase: read technicians where category == this category
+        allTechnicians = TempDatabase.techniciansIn(category);
         showList();
     }
 

@@ -2,6 +2,13 @@
 
 Newest first. Each entry says who decided and why.
 
+## 2026-11-18: All features first, Firebase at the end (decided by the user)
+- The user asked to finish every feature except Firebase, and to connect Firebase at the end.
+- `TempDatabase.java` keeps users, technicians, bookings and reviews in the phone's memory, with demo accounts (password `123456`): customers `ali@profix.pk`, `sara@profix.pk`; technicians `usman@profix.pk` (Plumbing), `kashif@profix.pk` (AC), `asif@profix.pk` (Electrical), and six more. Data is lost when the app closes.
+- Every place that will call Firebase has a `// TODO Firebase:` comment naming the exact call, so the switch is one search away. Then `TempDatabase.java` is deleted.
+- Risk (lesson 3 of the plan): Firebase calls are asynchronous, so each `load...` method will change shape (callbacks) when Firebase arrives. The screens and layouts stay as they are.
+- Booking date and time are chosen with chips (next 7 days; 9 AM to 7 PM every 2 hours), like Urban Company, instead of calendar dialogs: fewer taps and less code.
+
 ## 2026-11-16: Setup without Android Studio (decided by the user)
 - This Mac had no Android tooling. The user asked not to connect a phone and to run everything here.
 - Installed from the terminal: Java 17 (`openjdk@17`), Android command-line tools, Gradle 9.9.1 (Homebrew), then SDK platform 36, build-tools 36.0.0, platform-tools and the emulator. Android Studio is not needed; it can open `android/` later if wanted.

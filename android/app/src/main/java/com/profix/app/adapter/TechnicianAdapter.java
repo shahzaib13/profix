@@ -1,5 +1,6 @@
 package com.profix.app.adapter;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,7 +9,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.profix.app.Constants;
 import com.profix.app.R;
+import com.profix.app.customer.TechnicianProfileActivity;
 import com.profix.app.model.Technician;
 
 import java.util.ArrayList;
@@ -44,7 +47,7 @@ public class TechnicianAdapter extends RecyclerView.Adapter<TechnicianAdapter.Vi
         holder.price.setText(holder.itemView.getContext().getString(R.string.price, t.rate));
         holder.rateType.setText(t.rateType);
         holder.about.setText(t.about);
-        holder.experience.setText(holder.itemView.getContext().getString(R.string.years_experience, t.experienceYears));
+        holder.experience.setText(holder.itemView.getResources().getQuantityString(R.plurals.years_experience, t.experienceYears, t.experienceYears));
         holder.area.setText(t.area);
 
         if (t.reviewCount == 0) {
@@ -56,7 +59,12 @@ public class TechnicianAdapter extends RecyclerView.Adapter<TechnicianAdapter.Vi
                     .getQuantityString(R.plurals.review_count, t.reviewCount, t.reviewCount));
         }
 
-        // TODO Phase 3: tapping a row opens TechnicianProfileActivity
+        // Tapping a row opens the technician's profile
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), TechnicianProfileActivity.class);
+            intent.putExtra(Constants.EXTRA_TECHNICIAN_ID, t.id);
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override

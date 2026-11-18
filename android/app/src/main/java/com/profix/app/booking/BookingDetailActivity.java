@@ -7,15 +7,21 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.RatingBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
 import com.profix.app.Constants;
 import com.profix.app.R;
-import com.profix.app.SampleData;
+import com.profix.app.TempDatabase;
+import com.profix.app.model.Review;
 import com.profix.app.model.Booking;
 
 import java.text.SimpleDateFormat;
@@ -29,6 +35,7 @@ import java.util.Locale;
 public class BookingDetailActivity extends AppCompatActivity {
 
     private boolean isTechnician;
+    private String bookingId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,10 +45,14 @@ public class BookingDetailActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        // TODO Phase 2: the role comes from the logged-in user
-        isTechnician = SampleData.VIEW_AS_TECHNICIAN;
-        // TODO Phase 4: listen to bookings/{id} in Firestore, so changes show at once
-        showBooking(SampleData.currentBooking());
+        isTechnician = Constants.ROLE_TECHNICIAN.equals(TempDatabase.currentUser.role);
+        bookingId = getIntent().getStringExtra(Constants.EXTRA_BOOKING_ID);
+        loadBooking();
+    }
+
+    private void loadBooking() {
+        // TODO Firebase: listen to bookings/{bookingId}, so a change by the other person shows at once
+        showBooking(TempDatabase.booking(bookingId));
     }
 
     private void showBooking(Booking booking) {
@@ -158,7 +169,72 @@ public class BookingDetailActivity extends AppCompatActivity {
         } else {
             bar.setVisibility(View.GONE);
         }
-        // TODO Phase 4: the buttons change the status in Firestore; Phase 5: Rate opens the rating dialog
+
+        // What each button does depends on the status
+        second.setOnClickListener(v -> confirm(R.string.reject_confirm_title, R.string.reject_confirm_text,
+                R.string.reject, Constants.REJECTED));
+        main.setOnClickListener(v -> {
+            if (Constants.PENDING.equals(booking.status)) {
+                changeStatus(Constants.ACCEPTED);
+            } else if (Constants.ACCEPTED.equals(booking.status)) {
+                changeStatus(Constants.IN_PROGRESS);
+            } else if (Constants.IN_PROGRESS.equals(booking.status)) {
+                confirm(R.string.complete_confirm_title, R.string.complete_confirm_text,
+                        R.string.mark_completed, Constants.COMPLETED);
+            } else {
+                showRateDialog(booking);
+            }
+        });
+    }
+
+    private void changeStatus(String newStatus) {
+        TempDatabase.setStatus(bookingId, newStatus); // TODO Firebase: update bookings/{id} status
+        loadBooking();
+    }
+
+    // Asks "Are you sure?" before a step that cannot be undone
+    private void confirm(int title, int message, int yesButton, String newStatus) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(yesButton, (dialog, which) -> changeStatus(newStatus))
+                .show();
+    }
+
+    // Dialog with 5 stars and a comment. Saves a review for the technician.
+    private void showRateDialog(Booking booking) {
+        View view = getLayoutInflater().inflate(R.layout.dialog_rate, null);
+        RatingBar stars = view.findViewById(R.id.rating_stars);
+        TextInputEditText comment = view.findViewById(R.id.input_comment);
+        // Choosing stars hides the "Tap the stars" message
+        stars.setOnRatingBarChangeListener((bar, rating, fromUser) ->
+                view.findViewById(R.id.text_rate_error).setVisibility(View.GONE));
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.rate_title, booking.technicianName))
+                .setView(view)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.submit, null)
+                .show();
+
+        // Set here (not above) so the dialog stays open when no star is chosen
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (stars.getRating() < 1) {
+                view.findViewById(R.id.text_rate_error).setVisibility(View.VISIBLE);
+                return;
+            }
+            Review review = new Review();
+            review.technicianId = booking.technicianId;
+            review.bookingId = booking.id;
+            review.customerName = booking.customerName;
+            review.stars = (int) stars.getRating();
+            review.comment = comment.getText().toString().trim();
+            TempDatabase.addReview(review); // TODO Firebase: add the review, update the technician's rating and the booking
+            dialog.dismiss();
+            Toast.makeText(this, R.string.thanks_rating, Toast.LENGTH_SHORT).show();
+            loadBooking();
+        });
     }
 
     // Icon of a service, also used by the home screen banner

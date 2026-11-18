@@ -34,4 +34,5 @@
 
     <color name="danger">#B91C1C</color>
     <color name="star">#D97706</color>
+    <color name="star_empty">#C9D0D8</color>
 </resources>
