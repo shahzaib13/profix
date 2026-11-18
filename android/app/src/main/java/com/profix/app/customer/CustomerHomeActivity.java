@@ -33,10 +33,10 @@ public class CustomerHomeActivity extends AppCompatActivity {
         avatar.setText(name.substring(0, 1));
 
         // The three services. Tapping one opens the list of its technicians.
-        setUpRow(R.id.card_plumbing, R.drawable.ic_plumbing, R.string.plumbing, R.string.plumbing_hint);
-        setUpRow(R.id.card_ac, R.drawable.ic_ac_unit, R.string.ac_repair, R.string.ac_repair_hint);
-        setUpRow(R.id.card_electrical, R.drawable.ic_electrical_services, R.string.electrical, R.string.electrical_hint);
-        setUpRow(R.id.card_my_bookings, R.drawable.ic_receipt_long, R.string.my_bookings, R.string.my_bookings_hint);
+        setUpRow(R.id.card_plumbing, R.drawable.ic_plumbing_filled, R.string.plumbing, R.string.plumbing_hint);
+        setUpRow(R.id.card_ac, R.drawable.ic_ac_unit_filled, R.string.ac_repair, R.string.ac_repair_hint);
+        setUpRow(R.id.card_electrical, R.drawable.ic_electrical_services_filled, R.string.electrical, R.string.electrical_hint);
+        setUpRow(R.id.card_my_bookings, R.drawable.ic_receipt_long_filled, R.string.my_bookings, R.string.my_bookings_hint);
 
         findViewById(R.id.card_plumbing).setOnClickListener(v -> openTechnicians(Constants.PLUMBING));
         findViewById(R.id.card_ac).setOnClickListener(v -> openTechnicians(Constants.AC_REPAIR));
@@ -67,6 +67,8 @@ public class CustomerHomeActivity extends AppCompatActivity {
             card.setVisibility(View.GONE);
             return;
         }
+        ImageView icon = findViewById(R.id.image_booking_icon);
+        icon.setImageResource(BookingDetailActivity.categoryIcon(booking.category));
         TextView title = findViewById(R.id.text_booking_title);
         title.setText(getString(R.string.booking_with, booking.category, booking.technicianName));
         TextView time = findViewById(R.id.text_booking_time);

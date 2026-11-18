@@ -161,10 +161,11 @@ public class BookingDetailActivity extends AppCompatActivity {
         // TODO Phase 4: the buttons change the status in Firestore; Phase 5: Rate opens the rating dialog
     }
 
-    private int categoryIcon(String category) {
-        if (Constants.PLUMBING.equals(category)) return R.drawable.ic_plumbing;
-        if (Constants.AC_REPAIR.equals(category)) return R.drawable.ic_ac_unit;
-        return R.drawable.ic_electrical_services;
+    // Icon of a service, also used by the home screen banner
+    public static int categoryIcon(String category) {
+        if (Constants.PLUMBING.equals(category)) return R.drawable.ic_plumbing_filled;
+        if (Constants.AC_REPAIR.equals(category)) return R.drawable.ic_ac_unit_filled;
+        return R.drawable.ic_electrical_services_filled;
     }
 
     private ColorStateList color(int colorId) {

@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Customer home: greeting, current booking, the 3 services and My bookings -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The outer layout keeps the content below the status bar; the ScrollView inside scrolls -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/canvas"
-    android:fitsSystemWindows="true"
+    android:fitsSystemWindows="true">
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:scrollbars="none">
 
     <LinearLayout
@@ -80,6 +85,17 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="18dp">
+
+                <ImageView
+                    android:id="@+id/image_booking_icon"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_icon_tile"
+                    android:backgroundTint="@color/on_brand_tile"
+                    android:contentDescription="@null"
+                    android:padding="12dp"
+                    app:tint="@color/surface" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -185,3 +201,4 @@
             app:drawableTint="@color/brand" />
     </LinearLayout>
 </ScrollView>
+</FrameLayout>

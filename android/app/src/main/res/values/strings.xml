@@ -22,7 +22,6 @@
     <string name="direct_hiring">You hire the technician directly. No middleman.</string>
 
     <!-- Technician list -->
-    <string name="technicians_in_sahiwal">Technicians in Sahiwal</string>
     <string name="sort_top_rated">Top rated</string>
     <string name="sort_lowest_price">Lowest price</string>
     <string name="sort_experience">Experience</string>
@@ -32,6 +31,10 @@
     <string name="years_experience">%1$d yrs experience</string>
     <string name="no_technicians">No technicians found</string>
     <string name="no_technicians_hint">Try removing the 4★ filter, or check again later.</string>
+    <plurals name="technician_count">
+        <item quantity="one">%d technician in Sahiwal</item>
+        <item quantity="other">%d technicians in Sahiwal</item>
+    </plurals>
     <plurals name="review_count">
         <item quantity="one">(%d review)</item>
         <item quantity="other">(%d reviews)</item>

@@ -30,6 +30,7 @@ public class TechnicianListActivity extends AppCompatActivity {
     private ChipGroup sortGroup;
     private Chip fourStarsChip;
     private View emptyView;
+    private MaterialToolbar toolbar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,7 +39,7 @@ public class TechnicianListActivity extends AppCompatActivity {
 
         String category = getIntent().getStringExtra(Constants.EXTRA_CATEGORY);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar = findViewById(R.id.toolbar);
         toolbar.setTitle(category);
         toolbar.setNavigationOnClickListener(v -> finish());
 
@@ -79,6 +80,7 @@ public class TechnicianListActivity extends AppCompatActivity {
         }
 
         adapter.setTechnicians(shown);
+        toolbar.setSubtitle(getResources().getQuantityString(R.plurals.technician_count, shown.size(), shown.size()));
         emptyView.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }

@@ -15,7 +15,6 @@
         app:navigationContentDescription="@string/back"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@color/ink"
-        app:subtitle="@string/technicians_in_sahiwal"
         app:subtitleTextAppearance="@style/Text.Meta"
         app:titleTextAppearance="@style/Text.Heading" />
 
