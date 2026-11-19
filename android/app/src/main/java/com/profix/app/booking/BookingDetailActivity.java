@@ -230,7 +230,9 @@ public class BookingDetailActivity extends AppCompatActivity {
             review.customerName = booking.customerName;
             review.stars = (int) stars.getRating();
             review.comment = comment.getText().toString().trim();
-            TempDatabase.addReview(review); // TODO Firebase: add the review, update the technician's rating and the booking
+            // TODO Firebase: in one batch, set reviews/{booking id} (the id is the booking's, so only one review per booking),
+            // add the stars to technicians/{id} ratingTotal and 1 to reviewCount, and set the booking's rated to true
+            TempDatabase.addReview(review);
             dialog.dismiss();
             Toast.makeText(this, R.string.thanks_rating, Toast.LENGTH_SHORT).show();
             loadBooking();

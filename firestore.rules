@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// ProFix security rules for Cloud Firestore.
+// They decide who may read or change each document. The app can be changed by anyone,
+// so these rules (which run on Google's servers) are what really protects the data.
+//
+// Upload: Firebase console -> Firestore Database -> Rules -> paste this file -> Publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Only these fields change in this update
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // Allowed status steps: Pending -> Accepted or Rejected -> In progress -> Completed
+    function isNextStep(from, to) {
+      return (from == 'PENDING' && (to == 'ACCEPTED' || to == 'REJECTED'))
+          || (from == 'ACCEPTED' && to == 'IN_PROGRESS')
+          || (from == 'IN_PROGRESS' && to == 'COMPLETED');
+    }
+
+    // users/{uid}: private account details. Only the owner reads and writes them.
+    match /users/{uid} {
+      allow read, create, update: if isMe(uid);
+    }
+
+    // technicians/{uid}: public profiles that every logged-in user can read.
+    match /technicians/{uid} {
+      allow read: if signedIn();
+
+      // A technician creates their own profile, starting with no ratings
+      allow create: if isMe(uid)
+          && request.resource.data.ratingTotal == 0
+          && request.resource.data.reviewCount == 0;
+
+      // A technician edits their own profile but cannot change their ratings
+      allow update: if isMe(uid)
+          && request.resource.data.ratingTotal == resource.data.ratingTotal
+          && request.resource.data.reviewCount == resource.data.reviewCount;
+
+      // A customer adding a review adds 1 to 5 stars and one review, nothing else
+      allow update: if signedIn() && !isMe(uid)
+          && onlyChanges(['ratingTotal', 'reviewCount'])
+          && request.resource.data.reviewCount == resource.data.reviewCount + 1
+          && request.resource.data.ratingTotal >= resource.data.ratingTotal + 1
+          && request.resource.data.ratingTotal <= resource.data.ratingTotal + 5;
+    }
+
+    // bookings/{id}: only the customer and the technician of a booking can see it.
+    match /bookings/{id} {
+      allow read: if signedIn()
+          && (resource.data.customerId == request.auth.uid
+              || resource.data.technicianId == request.auth.uid);
+
+      // A customer creates a new request for themselves, always as PENDING
+      allow create: if signedIn()
+          && request.resource.data.customerId == request.auth.uid
+          && request.resource.data.status == 'PENDING'
+          && request.resource.data.rated == false;
+
+      // The technician moves the status one step forward
+      allow update: if signedIn()
+          && resource.data.technicianId == request.auth.uid
+          && onlyChanges(['status'])
+          && isNextStep(resource.data.status, request.resource.data.status);
+
+      // The customer marks a completed booking as rated, once
+      allow update: if signedIn()
+          && resource.data.customerId == request.auth.uid
+          && resource.data.status == 'COMPLETED'
+          && resource.data.rated == false
+          && onlyChanges(['rated'])
+          && request.resource.data.rated == true;
+    }
+
+    // reviews/{bookingId}: the review's id is the booking's id, so each booking gets one review.
+    match /reviews/{bookingId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+          && get(/databases/$(database)/documents/bookings/$(bookingId)).data.customerId == request.auth.uid
+          && get(/databases/$(database)/documents/bookings/$(bookingId)).data.status == 'COMPLETED'
+          && request.resource.data.technicianId == get(/databases/$(database)/documents/bookings/$(bookingId)).data.technicianId
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1
+          && request.resource.data.stars <= 5;
+    }
+  }
+}
