@@ -91,6 +91,8 @@
             android:paddingEnd="@dimen/screen_padding"
             android:paddingBottom="@dimen/screen_padding" />
 
+        <include layout="@layout/view_loading" />
+
         <!-- Shown instead of the list when nothing matches -->
         <LinearLayout
             android:id="@+id/view_empty"

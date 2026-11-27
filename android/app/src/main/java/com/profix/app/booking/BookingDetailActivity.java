@@ -20,7 +20,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.profix.app.Constants;
 import com.profix.app.R;
-import com.profix.app.TempDatabase;
+import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
+import com.profix.app.FormHelper;
+import com.profix.app.Session;
 import com.profix.app.model.Review;
 import com.profix.app.model.Booking;
 
@@ -41,21 +45,32 @@ public class BookingDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking_detail);
+        if (Session.isMissing(this)) return;
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        isTechnician = Constants.ROLE_TECHNICIAN.equals(TempDatabase.currentUser.role);
+        isTechnician = Constants.ROLE_TECHNICIAN.equals(Session.user.role);
         bookingId = getIntent().getStringExtra(Constants.EXTRA_BOOKING_ID);
-        loadBooking();
     }
 
-    private void loadBooking() {
-        // TODO Firebase: listen to bookings/{bookingId}, so a change by the other person shows at once
-        showBooking(TempDatabase.booking(bookingId));
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (Session.user == null) return;
+
+        // Live: when the other person changes the booking, this screen updates by itself
+        FirebaseFirestore.getInstance().collection(Constants.BOOKINGS).document(bookingId)
+                .addSnapshotListener(this, (doc, error) -> {
+                    if (doc == null || !doc.exists()) return;
+                    showBooking(doc.toObject(Booking.class));
+                });
     }
 
     private void showBooking(Booking booking) {
+        findViewById(R.id.progress).setVisibility(View.GONE);
+        findViewById(R.id.scroll_content).setVisibility(View.VISIBLE);
+
         ImageView categoryIcon = findViewById(R.id.image_category);
         categoryIcon.setImageResource(categoryIcon(booking.category));
         TextView category = findViewById(R.id.text_category);
@@ -187,9 +202,20 @@ public class BookingDetailActivity extends AppCompatActivity {
         });
     }
 
+    // Saves the new status. The live listener above then shows it.
     private void changeStatus(String newStatus) {
-        TempDatabase.setStatus(bookingId, newStatus); // TODO Firebase: update bookings/{id} status
-        loadBooking();
+        Button main = findViewById(R.id.button_main);
+        main.setEnabled(false);
+        findViewById(R.id.button_second).setEnabled(false);
+        FirebaseFirestore.getInstance().collection(Constants.BOOKINGS).document(bookingId)
+                .update("status", newStatus)
+                .addOnCompleteListener(task -> {
+                    main.setEnabled(true);
+                    findViewById(R.id.button_second).setEnabled(true);
+                    if (!task.isSuccessful()) {
+                        Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
     // Asks "Are you sure?" before a step that cannot be undone
@@ -225,17 +251,35 @@ public class BookingDetailActivity extends AppCompatActivity {
                 return;
             }
             Review review = new Review();
+            review.id = booking.id; // one review per booking, so the review uses the booking's id
             review.technicianId = booking.technicianId;
             review.bookingId = booking.id;
             review.customerName = booking.customerName;
             review.stars = (int) stars.getRating();
             review.comment = comment.getText().toString().trim();
-            // TODO Firebase: in one batch, set reviews/{booking id} (the id is the booking's, so only one review per booking),
-            // add the stars to technicians/{id} ratingTotal and 1 to reviewCount, and set the booking's rated to true
-            TempDatabase.addReview(review);
-            dialog.dismiss();
-            Toast.makeText(this, R.string.thanks_rating, Toast.LENGTH_SHORT).show();
-            loadBooking();
+            review.createdAt = System.currentTimeMillis();
+
+            // Three writes that must all happen together (a "batch"):
+            // 1. save the review, 2. add the stars to the technician's rating, 3. mark the booking as rated
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            WriteBatch batch = db.batch();
+            batch.set(db.collection(Constants.REVIEWS).document(review.id), review);
+            batch.update(db.collection(Constants.TECHNICIANS).document(booking.technicianId),
+                    "ratingTotal", FieldValue.increment(review.stars),
+                    "reviewCount", FieldValue.increment(1));
+            batch.update(db.collection(Constants.BOOKINGS).document(booking.id), "rated", true);
+
+            Button submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            submit.setEnabled(false);
+            batch.commit()
+                    .addOnSuccessListener(done -> {
+                        dialog.dismiss();
+                        Toast.makeText(this, R.string.thanks_rating, Toast.LENGTH_SHORT).show();
+                    })
+                    .addOnFailureListener(e -> {
+                        submit.setEnabled(true);
+                        Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
+                    });
         });
     }
 

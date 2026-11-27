@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'com.google.gms.google-services' // reads google-services.json (our Firebase project)
 }
 
 android {
@@ -25,4 +26,9 @@ dependencies {
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
+
+    // Firebase: the BoM picks matching versions of the Firebase libraries
+    implementation platform('com.google.firebase:firebase-bom:35.2.0')
+    implementation 'com.google.firebase:firebase-auth'      // login and register
+    implementation 'com.google.firebase:firebase-firestore' // the database
 }

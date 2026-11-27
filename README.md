@@ -34,9 +34,9 @@ Every password is `123456`.
 | Customer | `ali@profix.pk`, `sara@profix.pk` |
 | Technician | `usman@profix.pk` (Plumbing), `kashif@profix.pk` (AC), `asif@profix.pk` (Electrical) |
 
-Six more technicians are in `TempDatabase.java`.
+Six more technicians: `bilal@`, `hamza@`, `naveed@`, `imran@`, `waqas@`, `farhan@profix.pk`. Plus `zeeshan@profix.pk`, made through the app's Register screen during testing.
 
-> **Current state:** the data is kept in the phone's memory by `TempDatabase.java`, so it resets when the app is closed. Firebase (Authentication + Firestore) will replace it. Every place that changes is marked `// TODO Firebase:`.
+> **Backend:** Firebase project `profix-c2252`. Firebase Authentication keeps the logins, Cloud Firestore keeps the data, and screens update live. The demo accounts and bookings were made with `python3 tools/seed_firebase.py`; `python3 tools/test_rules.py` checks the security rules.
 
 ## How the code is organised
 
@@ -49,8 +49,8 @@ The rule is simple: **one screen = one Activity (Java) + one layout (XML)**, and
 |---|---|
 | `SplashActivity.java` | First screen. Opens Login, or the right home screen for the logged-in user. Also has `openHome()` and `logout()` used by other screens |
 | `Constants.java` | Fixed values in one place: collection names, roles, the 3 services, the 5 statuses |
-| `TempDatabase.java` | **Temporary** in-memory data and demo accounts. Deleted when Firebase is connected |
-| `FormHelper.java` | Removes a field's red error as soon as the user types again |
+| `Session.java` | Remembers the logged-in user's profile while the app is open |
+| `FormHelper.java` | Removes a field's red error as soon as the user types again; "Please wait…" on buttons while saving |
 | **`auth/`** | |
 | `LoginActivity.java` | Email and password login |
 | `RegisterActivity.java` | New account: choose customer or technician, then name, phone, email, password |
@@ -75,7 +75,7 @@ The rule is simple: **one screen = one Activity (Java) + one layout (XML)**, and
 |---|---|---|
 | `activity_` | A whole screen | `activity_login`, `activity_register`, `activity_customer_home`, `activity_technician_list`, `activity_technician_profile`, `activity_booking_form`, `activity_my_bookings`, `activity_technician_home`, `activity_edit_profile`, `activity_booking_detail`, `activity_splash` |
 | `item_` | One row or block used many times | `item_technician`, `item_booking`, `item_review`, `item_category`, `item_stat`, `item_status_step`, `item_detail_row` |
-| `view_` | A shared piece of a screen | `view_bottom_button` (white bar with one big button), `view_empty_state` (icon and message when a list is empty) |
+| `view_` | A shared piece of a screen | `view_bottom_button` (white bar with one big button), `view_empty_state` (icon and message when a list is empty), `view_loading` (spinner while data loads) |
 | `dialog_` | Inside a pop-up | `dialog_rate` (stars and comment) |
 
 ### Other resources: `android/app/src/main/res/`
@@ -90,7 +90,7 @@ The rule is simple: **one screen = one Activity (Java) + one layout (XML)**, and
 | `drawable/` | Icons (Material Symbols Rounded, made with `tools/icon.py`) and shapes |
 | `mipmap*/` | The app icon |
 
-## Data (Firestore, after Firebase is connected)
+## Data (Cloud Firestore)
 
 | Collection | One document per | Who can read it (`firestore.rules`) |
 |---|---|---|

@@ -18,11 +18,18 @@
         app:title="@string/booking"
         app:titleTextAppearance="@style/Text.Heading" />
 
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:scrollbars="none">
+        android:layout_weight="1">
+
+    <!-- Hidden until the booking has loaded; the spinner shows meanwhile -->
+    <ScrollView
+        android:id="@+id/scroll_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        android:visibility="invisible">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -232,13 +239,17 @@
         </LinearLayout>
     </ScrollView>
 
+        <include layout="@layout/view_loading" />
+    </FrameLayout>
+
     <!-- Action buttons. Which ones show depends on the role and the status. -->
     <LinearLayout
         android:id="@+id/bar_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:visibility="gone">
 
         <View
             android:layout_width="match_parent"

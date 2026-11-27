@@ -3,6 +3,8 @@
     <string name="app_name">ProFix</string>
     <string name="tagline">Trusted home repair in Sahiwal</string>
     <string name="back">Back</string>
+    <string name="please_wait">Please wait…</string>
+    <string name="error_network">Could not connect. Check your internet and try again.</string>
 
     <!-- Customer home -->
     <string name="greeting">Assalam-o-Alaikum, %1$s</string>
@@ -109,6 +111,7 @@
     <string name="error_phone">Enter an 11-digit number starting with 03</string>
     <string name="error_login">Email or password is wrong</string>
     <string name="error_email_taken">An account with this email already exists</string>
+    <string name="error_no_profile">This account is not complete. Please register again.</string>
     <string name="error_rate">Enter your rate in rupees</string>
     <string name="error_problem_short">Describe the problem in a few more words</string>
     <string name="error_choose_category">Choose your service</string>

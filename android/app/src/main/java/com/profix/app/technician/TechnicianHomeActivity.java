@@ -15,13 +15,15 @@ import com.google.android.material.chip.ChipGroup;
 import com.profix.app.Constants;
 import com.profix.app.R;
 import com.profix.app.SplashActivity;
-import com.profix.app.TempDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.profix.app.Session;
 import com.profix.app.adapter.BookingAdapter;
 import com.profix.app.model.Booking;
 import com.profix.app.model.Technician;
 import com.profix.app.model.User;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,13 +37,15 @@ public class TechnicianHomeActivity extends AppCompatActivity {
     private List<Booking> allBookings = new ArrayList<>();
     private ChipGroup tabs;
     private Chip newChip, activeChip, doneChip;
+    private Technician technician;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_technician_home);
+        if (Session.isMissing(this)) return;
 
-        User user = TempDatabase.currentUser;
+        User user = Session.user;
         TextView greeting = findViewById(R.id.text_greeting);
         greeting.setText(getString(R.string.greeting, user.name));
         TextView avatar = findViewById(R.id.text_avatar);
@@ -62,22 +66,36 @@ public class TechnicianHomeActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.text_empty_hint)).setText(R.string.no_requests_hint);
     }
 
-    // Runs every time the screen comes back, so changes made on the booking screen show here.
     @Override
-    protected void onResume() {
-        super.onResume();
-        loadData();
+    protected void onStart() {
+        super.onStart();
+        if (Session.user == null) return;
+        String myId = Session.user.id;
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        // Live: my profile (for the rating and rate at the top)
+        db.collection(Constants.TECHNICIANS).document(myId)
+                .addSnapshotListener(this, (doc, error) -> {
+                    if (doc == null || !doc.exists()) return;
+                    technician = doc.toObject(Technician.class);
+                    showStats();
+                });
+
+        // Live: bookings sent to me. A new request appears here by itself.
+        db.collection(Constants.BOOKINGS).whereEqualTo("technicianId", myId)
+                .addSnapshotListener(this, (snapshot, error) -> {
+                    if (snapshot == null) return;
+                    findViewById(R.id.progress).setVisibility(View.GONE);
+                    allBookings = snapshot.toObjects(Booking.class);
+                    Collections.sort(allBookings, (a, b) -> Long.compare(b.createdAt, a.createdAt)); // newest first
+                    showStats();
+                    showList();
+                });
     }
 
-    private void loadData() {
-        String myId = TempDatabase.currentUser.id;
-        // TODO Firebase: listen to bookings where technicianId == myId, and read technicians/{myId}
-        allBookings = TempDatabase.bookingsOfTechnician(myId);
-        showStats(TempDatabase.technician(myId));
-        showList();
-    }
-
-    private void showStats(Technician t) {
+    private void showStats() {
+        if (technician == null) return;
+        Technician t = technician;
         int jobsDone = 0;
         for (Booking b : allBookings) {
             if (Constants.COMPLETED.equals(b.status)) jobsDone++;

@@ -8,17 +8,19 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.profix.app.Constants;
 import com.profix.app.R;
-import com.profix.app.TempDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.profix.app.model.Review;
 import com.profix.app.model.Technician;
 
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +42,7 @@ public class TechnicianProfileActivity extends AppCompatActivity {
 
         Button bookButton = findViewById(R.id.button_bottom);
         bookButton.setText(R.string.request_booking);
+        bookButton.setEnabled(false); // until the profile has loaded
         bookButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, BookingFormActivity.class);
             intent.putExtra(Constants.EXTRA_TECHNICIAN_ID, technician.id);
@@ -47,10 +50,24 @@ public class TechnicianProfileActivity extends AppCompatActivity {
         });
 
         String id = getIntent().getStringExtra(Constants.EXTRA_TECHNICIAN_ID);
-        // TODO Firebase: read technicians/{id} and reviews where technicianId == id
-        technician = TempDatabase.technician(id);
-        showTechnician();
-        showReviews(TempDatabase.reviewsOf(id));
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        // 1. The profile: technicians/{id}
+        db.collection(Constants.TECHNICIANS).document(id).get()
+                .addOnSuccessListener(doc -> {
+                    technician = doc.toObject(Technician.class);
+                    showTechnician();
+                    bookButton.setEnabled(true);
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show());
+
+        // 2. The reviews, newest first
+        db.collection(Constants.REVIEWS).whereEqualTo("technicianId", id).get()
+                .addOnSuccessListener(snapshot -> {
+                    List<Review> reviews = snapshot.toObjects(Review.class);
+                    Collections.sort(reviews, (a, b) -> Long.compare(b.createdAt, a.createdAt));
+                    showReviews(reviews);
+                });
     }
 
     private void showTechnician() {

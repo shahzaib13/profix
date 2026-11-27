@@ -30,4 +30,13 @@
         android:layout_marginTop="4dp"
         android:text="@string/tagline"
         android:textAppearance="@style/Text.Body" />
+
+    <!-- Shows the app is working while Firebase checks who is logged in -->
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:indeterminate="true"
+        app:indicatorColor="@color/brand"
+        app:indicatorSize="28dp" />
 </LinearLayout>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "395186014835",
+    "project_id": "profix-c2252",
+    "storage_bucket": "profix-c2252.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:395186014835:android:4a1931e762b7321d2d7806",
+        "android_client_info": {
+          "package_name": "com.profix.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAnVeibQW0wmRv421ycwv6bnIKGTFqDKAk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

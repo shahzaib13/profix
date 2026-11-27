@@ -12,7 +12,8 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.profix.app.Constants;
 import com.profix.app.R;
-import com.profix.app.TempDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
+import android.widget.Toast;
 import com.profix.app.adapter.TechnicianAdapter;
 import com.profix.app.model.Technician;
 
@@ -55,9 +56,20 @@ public class TechnicianListActivity extends AppCompatActivity {
         sortGroup.setOnCheckedStateChangeListener((group, checkedIds) -> showList());
         fourStarsChip.setOnCheckedChangeListener((chip, isChecked) -> showList());
 
-        // TODO Firebase: read technicians where category == this category
-        allTechnicians = TempDatabase.techniciansIn(category);
-        showList();
+        // Read all technicians of this service once. Sorting and filtering then happen on the phone.
+        View progress = findViewById(R.id.progress);
+        FirebaseFirestore.getInstance().collection(Constants.TECHNICIANS)
+                .whereEqualTo("category", category)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    progress.setVisibility(View.GONE);
+                    allTechnicians = snapshot.toObjects(Technician.class);
+                    showList();
+                })
+                .addOnFailureListener(e -> {
+                    progress.setVisibility(View.GONE);
+                    Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
+                });
     }
 
     // Filters and sorts allTechnicians, then puts the result on screen.

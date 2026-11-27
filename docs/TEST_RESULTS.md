@@ -37,6 +37,27 @@ Every test was run by tapping through the real app; the screenshot named in the 
 | 28 | App icon | Home screen of the phone | Blue ProFix icon with white tools | Pass | (seen on the emulator home screen) |
 | 29 | Turn the phone sideways | Booking form and technician profile, turn and turn back | No crash; the form scrolls; screens stay open | Pass (the chosen day pill is cleared after turning) | (crash log empty) |
 
+## On Firebase (2026-11-27)
+
+Same app, now on Firebase project `profix-c2252` (Authentication + Firestore). Screenshots start with `fb_`.
+
+| # | Test | Expected | Result | Screenshot |
+|---|---|---|---|---|
+| F1 | Wrong password | Firebase refuses; "Email or password is wrong" | Pass | `fb_01_wrong_password` |
+| F2 | Login as Ali | Home with his accepted booking from Firestore | Pass | `fb_03_customer_home` |
+| F3 | Stay logged in | Closing and opening the app goes straight to the home screen | Pass | `fb_20_after_restart` |
+| F4 | Technician list and profile from Firestore | 3 AC technicians; Kashif 5.0 (2 reviews) with reviews | Pass | `fb_04_ac_list`, `fb_05_kashif_profile` |
+| F5 | Send booking | Saved in Firestore, opens as Pending | Pass | `fb_06_booking_sent` |
+| F6 | **Live update** | Kashif accepts from outside the app; Ali's open screen changes to Accepted by itself in about 3 s | Pass | `fb_06_booking_sent` → `fb_07_live_update` |
+| F7 | Technician home | Kashif: New, Active, Done from Firestore | Pass | `fb_09_kashif_active` |
+| F8 | Start job → Mark as completed | Status saved in Firestore | Pass | `fb_10_completed` |
+| F9 | Rate | Review saved; Kashif goes from 5.0 (2) to 5.0 (3) | Pass | `fb_13_rating`, `fb_15_list_new_rating` |
+| F10 | Register a technician | Account in Firebase Authentication, `users` and `technicians` documents saved | Pass | `fb_17_new_tech_home` |
+| F11 | Reject | Status Rejected; counts move from New to Done | Pass | `fb_22_reject_confirm`, `fb_23_rejected`, `fb_24_done_list` |
+| F12 | Security rules (`tools/test_rules.py`) | 16 of 16 PASS | **Waiting**: the rules are not published yet; the 5 "allowed" checks pass | — |
+
+Found on Firebase and fixed: the booking screen showed empty buttons before the booking loaded (now a spinner); the technician's tab pills had no names before loading; the splash screen gave no sign of work while Firebase starts (now a spinner).
+
 ## Bugs found during testing (all fixed)
 
 | Bug | Fix |
@@ -54,6 +75,7 @@ Every test was run by tapping through the real app; the screenshot named in the 
 
 ## Not tested yet
 
-- Firebase: login, saving, live updates between two phones, and `firestore.rules` (they can only be tested once Firebase is connected).
+- `firestore.rules`: written, waiting to be published in the Firebase console (then `python3 tools/test_rules.py`).
+- Two real phones at the same time (live updates were checked with the emulator and Firebase's web API).
 - A real Android phone (the user asked to test on the emulator only).
-- No internet (only matters after Firebase).
+- No internet.

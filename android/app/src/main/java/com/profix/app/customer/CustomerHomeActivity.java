@@ -9,10 +9,12 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.profix.app.Constants;
 import com.profix.app.R;
+import com.profix.app.Session;
 import com.profix.app.SplashActivity;
-import com.profix.app.TempDatabase;
 import com.profix.app.booking.BookingDetailActivity;
 import com.profix.app.booking.StatusChip;
 import com.profix.app.model.Booking;
@@ -27,8 +29,9 @@ public class CustomerHomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_customer_home);
+        if (Session.isMissing(this)) return;
 
-        User user = TempDatabase.currentUser;
+        User user = Session.user;
         TextView greeting = findViewById(R.id.text_greeting);
         greeting.setText(getString(R.string.greeting, user.name));
         TextView avatar = findViewById(R.id.text_avatar);
@@ -45,25 +48,33 @@ public class CustomerHomeActivity extends AppCompatActivity {
         findViewById(R.id.card_ac).setOnClickListener(v -> openTechnicians(Constants.AC_REPAIR));
         findViewById(R.id.card_electrical).setOnClickListener(v -> openTechnicians(Constants.ELECTRICAL));
         findViewById(R.id.card_my_bookings).setOnClickListener(v -> startActivity(new Intent(this, MyBookingsActivity.class)));
+
+        findViewById(R.id.card_current_booking).setVisibility(View.GONE);
     }
 
-    // Runs every time the screen comes back, so the banner shows the latest status
     @Override
-    protected void onResume() {
-        super.onResume();
-        showCurrentBooking(findCurrentBooking());
-    }
+    protected void onStart() {
+        super.onStart();
+        if (Session.user == null) return;
 
-    // The newest booking that is not finished yet, or null
-    private Booking findCurrentBooking() {
-        // TODO Firebase: listen to bookings where customerId == my id
-        for (Booking b : TempDatabase.bookingsOfCustomer(TempDatabase.currentUser.id)) {
-            if (Constants.PENDING.equals(b.status) || Constants.ACCEPTED.equals(b.status)
-                    || Constants.IN_PROGRESS.equals(b.status)) {
-                return b;
-            }
-        }
-        return null;
+        // Live: runs now and again whenever one of my bookings changes (e.g. the technician accepts).
+        // Passing "this" stops listening automatically when the screen is hidden.
+        FirebaseFirestore.getInstance().collection(Constants.BOOKINGS)
+                .whereEqualTo("customerId", Session.user.id)
+                .addSnapshotListener(this, (snapshot, error) -> {
+                    if (snapshot == null) return;
+                    // The newest booking that is not finished yet
+                    Booking current = null;
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        Booking b = doc.toObject(Booking.class);
+                        boolean active = Constants.PENDING.equals(b.status) || Constants.ACCEPTED.equals(b.status)
+                                || Constants.IN_PROGRESS.equals(b.status);
+                        if (active && (current == null || b.createdAt > current.createdAt)) {
+                            current = b;
+                        }
+                    }
+                    showCurrentBooking(current);
+                });
     }
 
     // Fills one row (icon, title and hint) of the home screen.

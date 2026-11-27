@@ -4,8 +4,9 @@ Android app in **Java** for a home-repair marketplace: customers find plumbers, 
 
 - Scope: `docs/PLAN.md` section 1 (from the slides' MVP). Nothing else without the user's OK.
 - Decisions: `docs/DECISIONS.md`
-- Status (2026-11-18): every screen and flow works on `TempDatabase.java` (in memory). Next: connect Firebase (search `TODO Firebase`), then security rules, tests, APK. Screens: `docs/design/screens/`.
-- Demo accounts (password `123456`): `ali@profix.pk`, `sara@profix.pk` (customers); `usman@`, `kashif@`, `asif@profix.pk` (technicians).
+- Status (2026-11-27): Firebase connected (project `profix-c2252`, Auth + Firestore, live listeners). Every flow tested on the emulator against Firebase. Left: the user publishes `firestore.rules` in the console, then `python3 tools/test_rules.py`, then the APK. Screens: `docs/design/screens/` (`fb_*` = on Firebase).
+- Demo accounts (password `123456`), made by `tools/seed_firebase.py`: `ali@profix.pk`, `sara@profix.pk` (customers); `usman@`, `kashif@`, `asif@profix.pk` and six more (technicians).
+- Never run write tests against Firebase while the rules are not published: the database is open and the data really changes (happened once on 2026-11-27, repaired).
 - Sources: the PDF (slides, sets scope) and the .docx (business proposal) in this folder.
 
 ## How we work

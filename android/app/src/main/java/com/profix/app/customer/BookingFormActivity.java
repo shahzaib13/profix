@@ -17,7 +17,9 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.profix.app.Constants;
 import com.profix.app.FormHelper;
 import com.profix.app.R;
-import com.profix.app.TempDatabase;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.profix.app.Session;
 import com.profix.app.booking.BookingDetailActivity;
 import com.profix.app.model.Booking;
 import com.profix.app.model.Technician;
@@ -37,6 +39,7 @@ public class BookingFormActivity extends AppCompatActivity {
     private TextInputLayout problemLayout, addressLayout;
     private TextInputEditText problemInput, addressInput;
     private ChipGroup dateGroup, timeGroup;
+    private Button sendButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,14 +49,20 @@ public class BookingFormActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        String id = getIntent().getStringExtra(Constants.EXTRA_TECHNICIAN_ID);
-        technician = TempDatabase.technician(id); // TODO Firebase: read technicians/{id}
+        if (Session.isMissing(this)) return;
 
-        ((TextView) findViewById(R.id.text_avatar)).setText(technician.name.substring(0, 1));
-        ((TextView) findViewById(R.id.text_name)).setText(technician.name);
-        ((TextView) findViewById(R.id.text_category)).setText(technician.category);
-        ((TextView) findViewById(R.id.text_price)).setText(getString(R.string.price, technician.rate));
-        ((TextView) findViewById(R.id.text_rate_type)).setText(technician.rateType);
+        String id = getIntent().getStringExtra(Constants.EXTRA_TECHNICIAN_ID);
+        FirebaseFirestore.getInstance().collection(Constants.TECHNICIANS).document(id).get()
+                .addOnSuccessListener(doc -> {
+                    technician = doc.toObject(Technician.class);
+                    ((TextView) findViewById(R.id.text_avatar)).setText(technician.name.substring(0, 1));
+                    ((TextView) findViewById(R.id.text_name)).setText(technician.name);
+                    ((TextView) findViewById(R.id.text_category)).setText(technician.category);
+                    ((TextView) findViewById(R.id.text_price)).setText(getString(R.string.price, technician.rate));
+                    ((TextView) findViewById(R.id.text_rate_type)).setText(technician.rateType);
+                    sendButton.setEnabled(true);
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show());
 
         problemLayout = findViewById(R.id.layout_problem);
         addressLayout = findViewById(R.id.layout_address);
@@ -67,8 +76,9 @@ public class BookingFormActivity extends AppCompatActivity {
         timeGroup.setOnCheckedStateChangeListener((group, ids) -> resetTimeLabel());
         addDateChips();
 
-        Button sendButton = findViewById(R.id.button_bottom);
+        sendButton = findViewById(R.id.button_bottom);
         sendButton.setText(R.string.send_request);
+        sendButton.setEnabled(false); // until the technician has loaded
         sendButton.setOnClickListener(v -> send());
     }
 
@@ -117,8 +127,11 @@ public class BookingFormActivity extends AppCompatActivity {
             return;
         }
 
-        User me = TempDatabase.currentUser;
+        User me = Session.user;
+        // A new document in "bookings"; its id is also saved inside the booking
+        DocumentReference ref = FirebaseFirestore.getInstance().collection(Constants.BOOKINGS).document();
         Booking b = new Booking();
+        b.id = ref.getId();
         b.customerId = me.id;
         b.customerName = me.name;
         b.customerPhone = me.phone;
@@ -130,12 +143,22 @@ public class BookingFormActivity extends AppCompatActivity {
         b.address = address;
         b.date = (String) dateChip.getTag();
         b.time = timeChip.getText().toString();
-        TempDatabase.addBooking(b); // TODO Firebase: add to the bookings collection
+        b.status = Constants.PENDING;
+        b.rated = false;
+        b.createdAt = System.currentTimeMillis();
 
-        Toast.makeText(this, getString(R.string.request_sent, technician.name), Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(this, BookingDetailActivity.class);
-        intent.putExtra(Constants.EXTRA_BOOKING_ID, b.id);
-        startActivity(intent);
-        finish();
+        FormHelper.setLoading(sendButton, true, R.string.send_request);
+        ref.set(b)
+                .addOnSuccessListener(done -> {
+                    Toast.makeText(this, getString(R.string.request_sent, technician.name), Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(this, BookingDetailActivity.class);
+                    intent.putExtra(Constants.EXTRA_BOOKING_ID, b.id);
+                    startActivity(intent);
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    FormHelper.setLoading(sendButton, false, R.string.send_request);
+                    Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
+                });
     }
 }

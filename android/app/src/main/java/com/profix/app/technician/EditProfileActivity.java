@@ -16,7 +16,8 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.profix.app.Constants;
 import com.profix.app.FormHelper;
 import com.profix.app.R;
-import com.profix.app.TempDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.profix.app.Session;
 import com.profix.app.model.Technician;
 import com.profix.app.model.User;
 
@@ -33,11 +34,14 @@ public class EditProfileActivity extends AppCompatActivity {
     private TextInputLayout rateLayout, experienceLayout, areaLayout;
     private TextInputEditText rateInput, experienceInput, areaInput, aboutInput;
     private TextView serviceLabel;
+    private Button saveButton;
+    private Technician old; // the saved profile, or null the first time
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_profile);
+        if (Session.isMissing(this)) return;
 
         firstTime = getIntent().getBooleanExtra(EXTRA_FIRST_TIME, false);
 
@@ -66,19 +70,28 @@ public class EditProfileActivity extends AppCompatActivity {
             serviceLabel.setText(R.string.your_service);
         });
 
-        Button saveButton = findViewById(R.id.button_bottom);
+        saveButton = findViewById(R.id.button_bottom);
         saveButton.setText(R.string.save_profile);
+        saveButton.setEnabled(false); // until the saved profile has loaded
         saveButton.setOnClickListener(v -> save());
 
         loadProfile();
     }
 
-    // Puts the saved profile into the form (when editing)
+    // Reads technicians/{my id} and puts it into the form (when editing)
     private void loadProfile() {
-        Technician t = TempDatabase.technician(TempDatabase.currentUser.id); // TODO Firebase: read technicians/{uid}
-        if (t == null) {
-            return;
-        }
+        FirebaseFirestore.getInstance().collection(Constants.TECHNICIANS).document(Session.user.id).get()
+                .addOnSuccessListener(doc -> {
+                    old = doc.toObject(Technician.class); // null when there is no profile yet
+                    if (old != null) {
+                        fillForm(old);
+                    }
+                    saveButton.setEnabled(true);
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show());
+    }
+
+    private void fillForm(Technician t) {
         if (Constants.PLUMBING.equals(t.category)) categoryGroup.check(R.id.chip_plumbing);
         if (Constants.AC_REPAIR.equals(t.category)) categoryGroup.check(R.id.chip_ac);
         if (Constants.ELECTRICAL.equals(t.category)) categoryGroup.check(R.id.chip_electrical);
@@ -107,8 +120,7 @@ public class EditProfileActivity extends AppCompatActivity {
             return;
         }
 
-        User user = TempDatabase.currentUser;
-        Technician old = TempDatabase.technician(user.id);
+        User user = Session.user;
 
         Technician t = new Technician();
         t.id = user.id;
@@ -125,15 +137,22 @@ public class EditProfileActivity extends AppCompatActivity {
         t.ratingTotal = old == null ? 0 : old.ratingTotal;
         t.reviewCount = old == null ? 0 : old.reviewCount;
 
-        TempDatabase.saveTechnician(t); // TODO Firebase: set technicians/{uid}
-        Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
-
-        if (firstTime) {
-            Intent intent = new Intent(this, TechnicianHomeActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        } else {
-            finish();
-        }
+        // Save as technicians/{my id}
+        FormHelper.setLoading(saveButton, true, R.string.save_profile);
+        FirebaseFirestore.getInstance().collection(Constants.TECHNICIANS).document(t.id).set(t)
+                .addOnSuccessListener(done -> {
+                    Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+                    if (firstTime) {
+                        Intent intent = new Intent(this, TechnicianHomeActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                    } else {
+                        finish();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    FormHelper.setLoading(saveButton, false, R.string.save_profile);
+                    Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
+                });
     }
 }

@@ -3,6 +3,7 @@ package com.profix.app.auth;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -10,15 +11,19 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.profix.app.Constants;
 import com.profix.app.FormHelper;
 import com.profix.app.R;
+import com.profix.app.Session;
 import com.profix.app.SplashActivity;
-import com.profix.app.TempDatabase;
 import com.profix.app.model.User;
 
 /**
  * Create an account as a customer or a technician.
+ * Firebase Authentication keeps the email and password; Firestore keeps the profile in users/{uid}.
  */
 public class RegisterActivity extends AppCompatActivity {
 
@@ -26,6 +31,7 @@ public class RegisterActivity extends AppCompatActivity {
     private MaterialCardView customerCard, technicianCard;
     private TextInputLayout nameLayout, phoneLayout, emailLayout, passwordLayout;
     private TextInputEditText nameInput, phoneInput, emailInput, passwordInput;
+    private Button registerButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,7 +57,7 @@ public class RegisterActivity extends AppCompatActivity {
         passwordInput = findViewById(R.id.input_password);
         FormHelper.clearErrorWhenTyping(nameLayout, phoneLayout, emailLayout, passwordLayout);
 
-        Button registerButton = findViewById(R.id.button_register);
+        registerButton = findViewById(R.id.button_register);
         registerButton.setOnClickListener(v -> register());
 
         Button loginButton = findViewById(R.id.button_go_login);
@@ -67,7 +73,7 @@ public class RegisterActivity extends AppCompatActivity {
     private void register() {
         String name = nameInput.getText().toString().trim();
         String phone = phoneInput.getText().toString().trim();
-        String email = emailInput.getText().toString().trim();
+        String email = emailInput.getText().toString().trim().toLowerCase();
         String password = passwordInput.getText().toString();
 
         // Check every field and show the problem under it
@@ -80,12 +86,38 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // TODO Firebase: FirebaseAuth.createUserWithEmailAndPassword, then save users/{uid}
-        if (TempDatabase.emailTaken(email)) {
-            emailLayout.setError(getString(R.string.error_email_taken));
-            return;
-        }
-        User user = TempDatabase.register(name, phone, email, password, role);
-        SplashActivity.openHome(this, user);
+        FormHelper.setLoading(registerButton, true, R.string.create_account);
+
+        // 1. Create the login in Firebase Authentication
+        FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener(result -> {
+                    User user = new User();
+                    user.id = result.getUser().getUid();
+                    user.name = name;
+                    user.phone = phone;
+                    user.email = email;
+                    user.role = role;
+
+                    // 2. Save the profile in Firestore: users/{uid}
+                    FirebaseFirestore.getInstance().collection(Constants.USERS).document(user.id).set(user)
+                            .addOnSuccessListener(done -> {
+                                Session.user = user;
+                                SplashActivity.openHome(this, user);
+                            })
+                            .addOnFailureListener(e -> showError());
+                })
+                .addOnFailureListener(e -> {
+                    if (e instanceof FirebaseAuthUserCollisionException) {
+                        FormHelper.setLoading(registerButton, false, R.string.create_account);
+                        emailLayout.setError(getString(R.string.error_email_taken));
+                    } else {
+                        showError();
+                    }
+                });
+    }
+
+    private void showError() {
+        FormHelper.setLoading(registerButton, false, R.string.create_account);
+        Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
     }
 }

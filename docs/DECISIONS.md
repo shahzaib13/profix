@@ -2,6 +2,14 @@
 
 Newest first. Each entry says who decided and why.
 
+## 2026-11-27: Firebase connected (decided by the user)
+- Project `profix-c2252` (the user's Google account), Firestore in test mode until `firestore.rules` is published. `google-services.json` is in `android/app/`.
+- `TempDatabase.java` is gone. Login and register use Firebase Authentication; the profile is read from `users/{uid}` into `Session.user`. Lists use one `whereEqualTo` query and sort on the phone, so no Firestore indexes are needed.
+- Live updates with `addSnapshotListener(activity, ...)` on Customer Home, My bookings, Technician Home and the booking screen: Android stops listening when the screen is hidden, so there is nothing to clean up.
+- A review's id is its booking's id (one review per booking). Rating = one batch: the review, `FieldValue.increment` on the technician's ratingTotal and reviewCount, and `rated = true` on the booking.
+- Demo data is created by `tools/seed_firebase.py` through Firebase's web API, logged in as each demo user, so it follows the same rules as the app.
+- Mistake and fix: `tools/test_rules.py` was first run before the rules were published; its "must be blocked" writes went through and changed one booking, one review and Kashif's rating and rate. All were put back the same hour from the seed values, and the script now stops before any write when the database is open.
+
 ## 2026-11-18: All features first, Firebase at the end (decided by the user)
 - The user asked to finish every feature except Firebase, and to connect Firebase at the end.
 - `TempDatabase.java` keeps users, technicians, bookings and reviews in the phone's memory, with demo accounts (password `123456`): customers `ali@profix.pk`, `sara@profix.pk`; technicians `usman@profix.pk` (Plumbing), `kashif@profix.pk` (AC), `asif@profix.pk` (Electrical), and six more. Data is lost when the app closes.

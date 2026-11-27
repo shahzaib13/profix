@@ -33,5 +33,7 @@
             android:paddingBottom="@dimen/screen_padding" />
 
         <include layout="@layout/view_empty_state" />
+        <include layout="@layout/view_loading" />
+
     </FrameLayout>
 </LinearLayout>
