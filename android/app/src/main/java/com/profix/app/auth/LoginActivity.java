@@ -13,9 +13,9 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthInvalidUserException;
-import com.profix.app.FormHelper;
+import com.profix.app.Helper;
 import com.profix.app.R;
-import com.profix.app.SplashActivity;
+import com.profix.app.Session;
 
 /**
  * Login with email and password (Firebase Authentication). Opens the customer or technician home screen.
@@ -35,7 +35,7 @@ public class LoginActivity extends AppCompatActivity {
         passwordLayout = findViewById(R.id.layout_password);
         emailInput = findViewById(R.id.input_email);
         passwordInput = findViewById(R.id.input_password);
-        FormHelper.clearErrorWhenTyping(emailLayout, passwordLayout);
+        Helper.clearErrorWhenTyping(emailLayout, passwordLayout);
 
         loginButton = findViewById(R.id.button_login);
         loginButton.setOnClickListener(v -> login());
@@ -60,12 +60,12 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        FormHelper.setLoading(loginButton, true, R.string.log_in);
+        Helper.setLoading(loginButton, true, R.string.log_in);
         FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
-                .addOnSuccessListener(result -> SplashActivity.loadUserAndOpenHome(this, result.getUser().getUid(),
-                        () -> FormHelper.setLoading(loginButton, false, R.string.log_in)))
+                .addOnSuccessListener(result -> Session.loadUserAndOpenHome(this, result.getUser().getUid(),
+                        () -> Helper.setLoading(loginButton, false, R.string.log_in)))
                 .addOnFailureListener(e -> {
-                    FormHelper.setLoading(loginButton, false, R.string.log_in);
+                    Helper.setLoading(loginButton, false, R.string.log_in);
                     if (e instanceof FirebaseAuthInvalidCredentialsException || e instanceof FirebaseAuthInvalidUserException) {
                         passwordLayout.setError(getString(R.string.error_login));
                     } else {

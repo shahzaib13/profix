@@ -1,56 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One step of the status tracker: a circle, a line down to the next step, a title, and a hint (current step only) -->
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- One step of the status tracker.
+     Left column: a circle and a line down to the next step.
+     Right column: the title, and a hint (current step only). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
 
-    <ImageView
-        android:id="@+id/image_dot"
+    <!-- Left column: as tall as the right column, so the line reaches the next step -->
+    <LinearLayout
         android:layout_width="28dp"
-        android:layout_height="28dp"
-        android:contentDescription="@null"
-        android:padding="5dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <View
-        android:id="@+id/view_line"
-        android:layout_width="2dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
-        android:background="@color/line"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@id/image_dot"
-        app:layout_constraintStart_toStartOf="@id/image_dot"
-        app:layout_constraintTop_toBottomOf="@id/image_dot" />
+        <ImageView
+            android:id="@+id/image_dot"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="@null"
+            android:padding="5dp" />
 
-    <TextView
-        android:id="@+id/text_step_title"
+        <!-- The line fills the space under the circle (weight 1) -->
+        <View
+            android:id="@+id/view_line"
+            android:layout_width="2dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:background="@color/line" />
+    </LinearLayout>
+
+    <!-- Right column -->
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:layout_marginStart="14dp"
         android:layout_marginTop="3dp"
-        android:textAppearance="@style/Text.CardTitle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/image_dot"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/text_step_hint"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textAppearance="@style/Text.Meta"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@id/text_step_title"
-        app:layout_constraintTop_toBottomOf="@id/text_step_title" />
+        <TextView
+            android:id="@+id/text_step_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/Text.CardTitle" />
 
-    <!-- Space before the next step (stays even when the hint is hidden) -->
-    <Space
-        android:layout_width="0dp"
-        android:layout_height="24dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/text_step_hint" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/text_step_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/Text.Meta" />
+
+        <!-- Space before the next step (stays even when the hint is hidden) -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="24dp" />
+    </LinearLayout>
+</LinearLayout>

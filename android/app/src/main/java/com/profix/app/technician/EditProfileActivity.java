@@ -13,10 +13,10 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.profix.app.Constants;
-import com.profix.app.FormHelper;
-import com.profix.app.R;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.profix.app.Constants;
+import com.profix.app.Helper;
+import com.profix.app.R;
 import com.profix.app.Session;
 import com.profix.app.model.Technician;
 import com.profix.app.model.User;
@@ -50,7 +50,8 @@ public class EditProfileActivity extends AppCompatActivity {
             toolbar.setNavigationIcon(null); // the profile must be filled in before using the app
         } else {
             toolbar.setNavigationOnClickListener(v -> finish());
-            ((TextView) findViewById(R.id.text_title)).setText(R.string.edit_profile);
+            TextView title = findViewById(R.id.text_title);
+            title.setText(R.string.edit_profile);
         }
 
         serviceLabel = findViewById(R.id.text_service_label);
@@ -63,7 +64,7 @@ public class EditProfileActivity extends AppCompatActivity {
         experienceInput = findViewById(R.id.input_experience);
         areaInput = findViewById(R.id.input_area);
         aboutInput = findViewById(R.id.input_about);
-        FormHelper.clearErrorWhenTyping(rateLayout, experienceLayout, areaLayout);
+        Helper.clearErrorWhenTyping(rateLayout, experienceLayout, areaLayout);
         // Choosing a service removes the red "Choose your service"
         categoryGroup.setOnCheckedStateChangeListener((group, ids) -> {
             serviceLabel.setTextColor(getColor(R.color.ink_3));
@@ -110,12 +111,15 @@ public class EditProfileActivity extends AppCompatActivity {
 
         // Check the form
         int categoryId = categoryGroup.getCheckedChipId();
-        serviceLabel.setTextColor(getColor(categoryId == View.NO_ID ? R.color.danger : R.color.ink_3));
-        serviceLabel.setText(categoryId == View.NO_ID ? R.string.error_choose_category : R.string.your_service);
+        boolean noCategory = categoryId == View.NO_ID; // no service chip chosen
+        if (noCategory) {
+            serviceLabel.setTextColor(getColor(R.color.danger));
+            serviceLabel.setText(R.string.error_choose_category);
+        }
         rateLayout.setError(rateText.isEmpty() || Integer.parseInt(rateText) == 0 ? getString(R.string.error_rate) : null);
         experienceLayout.setError(experienceText.isEmpty() ? getString(R.string.error_required) : null);
         areaLayout.setError(area.isEmpty() ? getString(R.string.error_required) : null);
-        if (categoryId == View.NO_ID || rateLayout.getError() != null
+        if (noCategory || rateLayout.getError() != null
                 || experienceLayout.getError() != null || areaLayout.getError() != null) {
             return;
         }
@@ -126,32 +130,37 @@ public class EditProfileActivity extends AppCompatActivity {
         t.id = user.id;
         t.name = user.name;
         t.phone = user.phone;
-        t.category = categoryId == R.id.chip_plumbing ? Constants.PLUMBING
-                : categoryId == R.id.chip_ac ? Constants.AC_REPAIR : Constants.ELECTRICAL;
+        if (categoryId == R.id.chip_plumbing) {
+            t.category = Constants.PLUMBING;
+        } else if (categoryId == R.id.chip_ac) {
+            t.category = Constants.AC_REPAIR;
+        } else {
+            t.category = Constants.ELECTRICAL;
+        }
         t.rate = Integer.parseInt(rateText);
         t.rateType = rateTypeGroup.getCheckedChipId() == R.id.chip_per_hour ? "per hour" : "per visit";
         t.experienceYears = Integer.parseInt(experienceText);
         t.area = area;
         t.about = about;
         // Keep the ratings the technician already has
-        t.ratingTotal = old == null ? 0 : old.ratingTotal;
-        t.reviewCount = old == null ? 0 : old.reviewCount;
+        if (old != null) {
+            t.ratingTotal = old.ratingTotal;
+            t.reviewCount = old.reviewCount;
+        }
 
         // Save as technicians/{my id}
-        FormHelper.setLoading(saveButton, true, R.string.save_profile);
+        Helper.setLoading(saveButton, true, R.string.save_profile);
         FirebaseFirestore.getInstance().collection(Constants.TECHNICIANS).document(t.id).set(t)
                 .addOnSuccessListener(done -> {
                     Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
                     if (firstTime) {
-                        Intent intent = new Intent(this, TechnicianHomeActivity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        startActivity(intent);
+                        Session.startFresh(this, new Intent(this, TechnicianHomeActivity.class));
                     } else {
                         finish();
                     }
                 })
                 .addOnFailureListener(e -> {
-                    FormHelper.setLoading(saveButton, false, R.string.save_profile);
+                    Helper.setLoading(saveButton, false, R.string.save_profile);
                     Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
                 });
     }

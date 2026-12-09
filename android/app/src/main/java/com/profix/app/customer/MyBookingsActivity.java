@@ -9,9 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
-import com.profix.app.R;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.profix.app.Constants;
+import com.profix.app.R;
 import com.profix.app.Session;
 import com.profix.app.adapter.BookingAdapter;
 import com.profix.app.model.Booking;
@@ -39,8 +39,10 @@ public class MyBookingsActivity extends AppCompatActivity {
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
 
-        ((TextView) findViewById(R.id.text_empty_title)).setText(R.string.no_bookings);
-        ((TextView) findViewById(R.id.text_empty_hint)).setText(R.string.no_bookings_hint);
+        TextView emptyTitle = findViewById(R.id.text_empty_title);
+        TextView emptyHint = findViewById(R.id.text_empty_hint);
+        emptyTitle.setText(R.string.no_bookings);
+        emptyHint.setText(R.string.no_bookings_hint);
     }
 
     @Override
@@ -57,6 +59,7 @@ public class MyBookingsActivity extends AppCompatActivity {
                     List<Booking> bookings = snapshot.toObjects(Booking.class);
                     Collections.sort(bookings, (a, b) -> Long.compare(b.createdAt, a.createdAt)); // newest first
                     adapter.setBookings(bookings);
+                    // No bookings yet: show the "No bookings" message
                     findViewById(R.id.view_empty).setVisibility(bookings.isEmpty() ? View.VISIBLE : View.GONE);
                 });
     }

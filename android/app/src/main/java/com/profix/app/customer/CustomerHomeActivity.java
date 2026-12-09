@@ -12,11 +12,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.profix.app.Constants;
+import com.profix.app.Helper;
 import com.profix.app.R;
 import com.profix.app.Session;
-import com.profix.app.SplashActivity;
 import com.profix.app.booking.BookingDetailActivity;
-import com.profix.app.booking.StatusChip;
 import com.profix.app.model.Booking;
 import com.profix.app.model.User;
 
@@ -36,7 +35,7 @@ public class CustomerHomeActivity extends AppCompatActivity {
         greeting.setText(getString(R.string.greeting, user.name));
         TextView avatar = findViewById(R.id.text_avatar);
         avatar.setText(user.name.substring(0, 1));
-        avatar.setOnClickListener(this::showMenu);
+        avatar.setOnClickListener(v -> showMenu(v));
 
         // The three services and My bookings
         setUpRow(R.id.card_plumbing, R.drawable.ic_plumbing_filled, R.string.plumbing, R.string.plumbing_hint);
@@ -63,11 +62,12 @@ public class CustomerHomeActivity extends AppCompatActivity {
                 .whereEqualTo("customerId", Session.user.id)
                 .addSnapshotListener(this, (snapshot, error) -> {
                     if (snapshot == null) return;
-                    // The newest booking that is not finished yet
+                    // Find the newest booking that is not finished yet
                     Booking current = null;
                     for (DocumentSnapshot doc : snapshot.getDocuments()) {
                         Booking b = doc.toObject(Booking.class);
-                        boolean active = Constants.PENDING.equals(b.status) || Constants.ACCEPTED.equals(b.status)
+                        boolean active = Constants.PENDING.equals(b.status)
+                                || Constants.ACCEPTED.equals(b.status)
                                 || Constants.IN_PROGRESS.equals(b.status);
                         if (active && (current == null || b.createdAt > current.createdAt)) {
                             current = b;
@@ -80,9 +80,12 @@ public class CustomerHomeActivity extends AppCompatActivity {
     // Fills one row (icon, title and hint) of the home screen.
     private void setUpRow(int rowId, int icon, int title, int hint) {
         View row = findViewById(rowId);
-        ((ImageView) row.findViewById(R.id.image_icon)).setImageResource(icon);
-        ((TextView) row.findViewById(R.id.text_title)).setText(title);
-        ((TextView) row.findViewById(R.id.text_hint)).setText(hint);
+        ImageView iconView = row.findViewById(R.id.image_icon);
+        TextView titleText = row.findViewById(R.id.text_title);
+        TextView hintText = row.findViewById(R.id.text_hint);
+        iconView.setImageResource(icon);
+        titleText.setText(title);
+        hintText.setText(hint);
     }
 
     private void openTechnicians(String category) {
@@ -91,6 +94,7 @@ public class CustomerHomeActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
+    // The blue card at the top with the booking that is still going on
     private void showCurrentBooking(Booking booking) {
         View card = findViewById(R.id.card_current_booking);
         if (booking == null) {
@@ -99,12 +103,13 @@ public class CustomerHomeActivity extends AppCompatActivity {
         }
         card.setVisibility(View.VISIBLE);
         ImageView icon = findViewById(R.id.image_booking_icon);
-        icon.setImageResource(BookingDetailActivity.categoryIcon(booking.category));
+        icon.setImageResource(Helper.categoryIcon(booking.category));
         TextView title = findViewById(R.id.text_booking_title);
         title.setText(getString(R.string.booking_with, booking.category, booking.technicianName));
         TextView time = findViewById(R.id.text_booking_time);
         time.setText(getString(R.string.date_time_value, booking.date, booking.time));
-        StatusChip.show(findViewById(R.id.text_booking_status), booking.status);
+        TextView status = findViewById(R.id.text_booking_status);
+        Helper.showStatus(status, booking.status);
 
         card.setOnClickListener(v -> {
             Intent intent = new Intent(this, BookingDetailActivity.class);
@@ -118,7 +123,7 @@ public class CustomerHomeActivity extends AppCompatActivity {
         PopupMenu menu = new PopupMenu(this, anchor);
         menu.getMenu().add(R.string.log_out);
         menu.setOnMenuItemClickListener(item -> {
-            SplashActivity.logout(this);
+            Session.logout(this);
             return true;
         });
         menu.show();

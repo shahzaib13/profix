@@ -14,11 +14,11 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.profix.app.Constants;
-import com.profix.app.FormHelper;
-import com.profix.app.R;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.profix.app.Constants;
+import com.profix.app.Helper;
+import com.profix.app.R;
 import com.profix.app.Session;
 import com.profix.app.booking.BookingDetailActivity;
 import com.profix.app.model.Booking;
@@ -55,11 +55,7 @@ public class BookingFormActivity extends AppCompatActivity {
         FirebaseFirestore.getInstance().collection(Constants.TECHNICIANS).document(id).get()
                 .addOnSuccessListener(doc -> {
                     technician = doc.toObject(Technician.class);
-                    ((TextView) findViewById(R.id.text_avatar)).setText(technician.name.substring(0, 1));
-                    ((TextView) findViewById(R.id.text_name)).setText(technician.name);
-                    ((TextView) findViewById(R.id.text_category)).setText(technician.category);
-                    ((TextView) findViewById(R.id.text_price)).setText(getString(R.string.price, technician.rate));
-                    ((TextView) findViewById(R.id.text_rate_type)).setText(technician.rateType);
+                    showTechnician();
                     sendButton.setEnabled(true);
                 })
                 .addOnFailureListener(e -> Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show());
@@ -70,7 +66,7 @@ public class BookingFormActivity extends AppCompatActivity {
         addressInput = findViewById(R.id.input_address);
         dateGroup = findViewById(R.id.group_date);
         timeGroup = findViewById(R.id.group_time);
-        FormHelper.clearErrorWhenTyping(problemLayout, addressLayout);
+        Helper.clearErrorWhenTyping(problemLayout, addressLayout);
         // Picking a day or a time removes the red "Choose a date and a time"
         dateGroup.setOnCheckedStateChangeListener((group, ids) -> resetTimeLabel());
         timeGroup.setOnCheckedStateChangeListener((group, ids) -> resetTimeLabel());
@@ -80,6 +76,20 @@ public class BookingFormActivity extends AppCompatActivity {
         sendButton.setText(R.string.send_request);
         sendButton.setEnabled(false); // until the technician has loaded
         sendButton.setOnClickListener(v -> send());
+    }
+
+    // The small card at the top: who the request goes to
+    private void showTechnician() {
+        TextView avatar = findViewById(R.id.text_avatar);
+        TextView name = findViewById(R.id.text_name);
+        TextView category = findViewById(R.id.text_category);
+        TextView price = findViewById(R.id.text_price);
+        TextView rateType = findViewById(R.id.text_rate_type);
+        avatar.setText(technician.name.substring(0, 1));
+        name.setText(technician.name);
+        category.setText(technician.category);
+        price.setText(getString(R.string.price, technician.rate));
+        rateType.setText(technician.rateType);
     }
 
     // One chip for each of the next 7 days: "Today", "Tomorrow", "Sat 22", ...
@@ -147,7 +157,7 @@ public class BookingFormActivity extends AppCompatActivity {
         b.rated = false;
         b.createdAt = System.currentTimeMillis();
 
-        FormHelper.setLoading(sendButton, true, R.string.send_request);
+        Helper.setLoading(sendButton, true, R.string.send_request);
         ref.set(b)
                 .addOnSuccessListener(done -> {
                     Toast.makeText(this, getString(R.string.request_sent, technician.name), Toast.LENGTH_SHORT).show();
@@ -157,7 +167,7 @@ public class BookingFormActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
-                    FormHelper.setLoading(sendButton, false, R.string.send_request);
+                    Helper.setLoading(sendButton, false, R.string.send_request);
                     Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
                 });
     }

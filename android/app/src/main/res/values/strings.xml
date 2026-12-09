@@ -149,7 +149,6 @@
     <!-- Technician profile (public) -->
     <string name="reviews">Reviews</string>
     <string name="about">About</string>
-    <string name="no_reviews">No reviews yet</string>
     <string name="no_reviews_hint">Be the first to hire and rate this technician.</string>
     <string name="request_booking">Request booking</string>
     <string name="experience_label">Experience</string>
@@ -180,11 +179,9 @@
     <string name="complete_confirm_title">Mark as completed?</string>
     <string name="complete_confirm_text">Do this only after the work is finished. The customer can then rate you.</string>
     <string name="cancel">Cancel</string>
-    <string name="status_changed">Status: %1$s</string>
     <string name="rate_title">Rate %1$s</string>
     <string name="rate_comment">Comment (optional)</string>
     <string name="rate_comment_hint">How was the work?</string>
     <string name="submit">Submit</string>
     <string name="thanks_rating">Thanks for your rating</string>
-    <string name="you_rated">You rated this job</string>
 </resources>

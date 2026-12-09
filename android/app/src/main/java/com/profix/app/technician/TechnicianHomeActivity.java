@@ -12,10 +12,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.profix.app.Constants;
-import com.profix.app.R;
-import com.profix.app.SplashActivity;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.profix.app.Constants;
+import com.profix.app.Helper;
+import com.profix.app.R;
 import com.profix.app.Session;
 import com.profix.app.adapter.BookingAdapter;
 import com.profix.app.model.Booking;
@@ -25,7 +25,6 @@ import com.profix.app.model.User;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * The technician's main screen: rating, jobs done and rate at the top,
@@ -50,7 +49,7 @@ public class TechnicianHomeActivity extends AppCompatActivity {
         greeting.setText(getString(R.string.greeting, user.name));
         TextView avatar = findViewById(R.id.text_avatar);
         avatar.setText(user.name.substring(0, 1));
-        avatar.setOnClickListener(this::showMenu);
+        avatar.setOnClickListener(v -> showMenu(v));
 
         RecyclerView list = findViewById(R.id.list_bookings);
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -62,8 +61,10 @@ public class TechnicianHomeActivity extends AppCompatActivity {
         doneChip = findViewById(R.id.chip_done);
         tabs.setOnCheckedStateChangeListener((group, checkedIds) -> showList());
 
-        ((TextView) findViewById(R.id.text_empty_title)).setText(R.string.no_requests);
-        ((TextView) findViewById(R.id.text_empty_hint)).setText(R.string.no_requests_hint);
+        TextView emptyTitle = findViewById(R.id.text_empty_title);
+        TextView emptyHint = findViewById(R.id.text_empty_hint);
+        emptyTitle.setText(R.string.no_requests);
+        emptyHint.setText(R.string.no_requests_hint);
     }
 
     @Override
@@ -93,32 +94,29 @@ public class TechnicianHomeActivity extends AppCompatActivity {
                 });
     }
 
+    // The three boxes at the top: rating, jobs done, rate
     private void showStats() {
         if (technician == null) return;
-        Technician t = technician;
+
         int jobsDone = 0;
         for (Booking b : allBookings) {
-            if (Constants.COMPLETED.equals(b.status)) jobsDone++;
+            if (Constants.COMPLETED.equals(b.status)) {
+                jobsDone++;
+            }
         }
-        String rating = t.reviewCount == 0 ? getString(R.string.new_technician)
-                : String.format(Locale.US, "%.1f", t.averageRating());
 
-        setStat(R.id.stat_rating, rating, R.string.rating);
-        setStat(R.id.stat_jobs, String.valueOf(jobsDone), R.string.jobs_done);
-        setStat(R.id.stat_rate, getString(R.string.price, t.rate), R.string.your_rate_short);
+        Helper.setStat(findViewById(R.id.stat_rating), Helper.ratingText(this, technician), getString(R.string.rating));
+        Helper.setStat(findViewById(R.id.stat_jobs), String.valueOf(jobsDone), getString(R.string.jobs_done));
+        Helper.setStat(findViewById(R.id.stat_rate), getString(R.string.price, technician.rate), getString(R.string.your_rate_short));
 
+        // A gold star in front of the rating
         TextView ratingValue = findViewById(R.id.stat_rating).findViewById(R.id.text_value);
         ratingValue.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_star_gold, 0, 0, 0);
     }
 
-    private void setStat(int statId, String value, int label) {
-        View stat = findViewById(statId);
-        ((TextView) stat.findViewById(R.id.text_value)).setText(value);
-        ((TextView) stat.findViewById(R.id.text_label)).setText(label);
-    }
-
     // Shows the bookings of the chosen tab, and the count on each tab.
     private void showList() {
+        // Put every booking in one of the three groups
         List<Booking> newOnes = new ArrayList<>();
         List<Booking> active = new ArrayList<>();
         List<Booking> done = new ArrayList<>();
@@ -135,8 +133,16 @@ public class TechnicianHomeActivity extends AppCompatActivity {
         activeChip.setText(getString(R.string.tab_with_count, getString(R.string.tab_active), active.size()));
         doneChip.setText(getString(R.string.tab_with_count, getString(R.string.tab_done), done.size()));
 
+        // Show the group of the chosen tab
+        List<Booking> shown;
         int tab = tabs.getCheckedChipId();
-        List<Booking> shown = tab == R.id.chip_active ? active : tab == R.id.chip_done ? done : newOnes;
+        if (tab == R.id.chip_active) {
+            shown = active;
+        } else if (tab == R.id.chip_done) {
+            shown = done;
+        } else {
+            shown = newOnes;
+        }
         adapter.setBookings(shown);
         findViewById(R.id.view_empty).setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
     }
@@ -144,13 +150,13 @@ public class TechnicianHomeActivity extends AppCompatActivity {
     // Small menu under the avatar: Edit profile and Log out
     private void showMenu(View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add(0, 1, 0, R.string.edit_profile);
-        menu.getMenu().add(0, 2, 1, R.string.log_out);
+        menu.getMenu().add(0, 1, 0, R.string.edit_profile); // item id 1
+        menu.getMenu().add(0, 2, 1, R.string.log_out);      // item id 2
         menu.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == 1) {
                 startActivity(new Intent(this, EditProfileActivity.class));
             } else {
-                SplashActivity.logout(this);
+                Session.logout(this);
             }
             return true;
         });

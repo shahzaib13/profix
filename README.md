@@ -47,10 +47,10 @@ The rule is simple: **one screen = one Activity (Java) + one layout (XML)**, and
 
 | File | What it does |
 |---|---|
-| `SplashActivity.java` | First screen. Opens Login, or the right home screen for the logged-in user. Also has `openHome()` and `logout()` used by other screens |
+| `SplashActivity.java` | First screen. Shows the logo, then opens Login or the right home screen |
 | `Constants.java` | Fixed values in one place: collection names, roles, the 3 services, the 5 statuses |
-| `Session.java` | Remembers the logged-in user's profile while the app is open |
-| `FormHelper.java` | Removes a field's red error as soon as the user types again; "Please wait…" on buttons while saving |
+| `Session.java` | The logged-in user: keeps their profile while the app is open, `loadUserAndOpenHome()`, `openHome()`, `logout()` |
+| `Helper.java` | Small functions many screens use: "Please wait…" on buttons, clear red errors while typing, coloured status pill, service icon, rating text, stat box |
 | **`auth/`** | |
 | `LoginActivity.java` | Email and password login |
 | `RegisterActivity.java` | New account: choose customer or technician, then name, phone, email, password |
@@ -65,7 +65,6 @@ The rule is simple: **one screen = one Activity (Java) + one layout (XML)**, and
 | `EditProfileActivity.java` | Technician profile form (first time after register, and later from the menu) |
 | **`booking/`** | |
 | `BookingDetailActivity.java` | One booking for both roles: status steps, details, the other person, and the buttons for the next step (Accept, Reject, Start job, Mark as completed, Rate) |
-| `StatusChip.java` | Colours a status label, e.g. green "Completed" |
 | **`model/`** | Plain data classes, one per Firestore collection: `User`, `Technician`, `Booking`, `Review` |
 | **`adapter/`** | Fill RecyclerView lists: `TechnicianAdapter`, `BookingAdapter` |
 

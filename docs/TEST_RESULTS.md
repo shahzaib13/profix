@@ -62,7 +62,7 @@ Found on Firebase and fixed: the booking screen showed empty buttons before the 
 
 | Bug | Fix |
 |---|---|
-| Old red errors stayed after the user fixed the field | Errors clear as soon as the user types (`FormHelper`) or picks a chip |
+| Old red errors stayed after the user fixed the field | Errors clear as soon as the user types (`Helper.clearErrorWhenTyping`) or picks a chip |
 | "Choose your service" and "Choose a date and a time" stayed red after choosing | Cleared when a chip is chosen |
 | Empty stars in the rating dialog were almost invisible | Darker grey for empty stars (`star_empty`) |
 | "Tap the stars" stayed after choosing stars | Hidden when the rating changes |

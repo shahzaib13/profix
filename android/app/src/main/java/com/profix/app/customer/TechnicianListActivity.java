@@ -2,6 +2,7 @@ package com.profix.app.customer;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -10,10 +11,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.profix.app.Constants;
 import com.profix.app.R;
-import com.google.firebase.firestore.FirebaseFirestore;
-import android.widget.Toast;
 import com.profix.app.adapter.TechnicianAdapter;
 import com.profix.app.model.Technician;
 
@@ -74,6 +74,7 @@ public class TechnicianListActivity extends AppCompatActivity {
 
     // Filters and sorts allTechnicians, then puts the result on screen.
     private void showList() {
+        // 1. Filter: skip technicians under 4 stars when the "4+ stars" pill is on
         List<Technician> shown = new ArrayList<>();
         for (Technician t : allTechnicians) {
             if (fourStarsChip.isChecked() && t.averageRating() < 4) {
@@ -82,15 +83,17 @@ public class TechnicianListActivity extends AppCompatActivity {
             shown.add(t);
         }
 
+        // 2. Sort by the chosen pill
         int sortBy = sortGroup.getCheckedChipId();
         if (sortBy == R.id.chip_lowest_price) {
-            Collections.sort(shown, (a, b) -> Integer.compare(a.rate, b.rate));
+            Collections.sort(shown, (a, b) -> Integer.compare(a.rate, b.rate));              // cheapest first
         } else if (sortBy == R.id.chip_experience) {
-            Collections.sort(shown, (a, b) -> Integer.compare(b.experienceYears, a.experienceYears));
+            Collections.sort(shown, (a, b) -> Integer.compare(b.experienceYears, a.experienceYears)); // most years first
         } else {
-            Collections.sort(shown, (a, b) -> Double.compare(b.averageRating(), a.averageRating()));
+            Collections.sort(shown, (a, b) -> Double.compare(b.averageRating(), a.averageRating()));  // best rated first
         }
 
+        // 3. Show it
         adapter.setTechnicians(shown);
         toolbar.setSubtitle(getResources().getQuantityString(R.plurals.technician_count, shown.size(), shown.size()));
         emptyView.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);

@@ -13,20 +13,19 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
-import com.profix.app.Constants;
-import com.profix.app.R;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
-import com.profix.app.FormHelper;
+import com.profix.app.Constants;
+import com.profix.app.Helper;
+import com.profix.app.R;
 import com.profix.app.Session;
-import com.profix.app.model.Review;
 import com.profix.app.model.Booking;
+import com.profix.app.model.Review;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -72,14 +71,15 @@ public class BookingDetailActivity extends AppCompatActivity {
         findViewById(R.id.scroll_content).setVisibility(View.VISIBLE);
 
         ImageView categoryIcon = findViewById(R.id.image_category);
-        categoryIcon.setImageResource(categoryIcon(booking.category));
+        categoryIcon.setImageResource(Helper.categoryIcon(booking.category));
         TextView category = findViewById(R.id.text_category);
         category.setText(booking.category);
 
         String requested = new SimpleDateFormat("d MMM, h:mm a", Locale.US).format(new Date(booking.createdAt));
         TextView requestedText = findViewById(R.id.text_requested);
         requestedText.setText(getString(R.string.requested_on, requested));
-        StatusChip.show(findViewById(R.id.text_status), booking.status);
+        TextView status = findViewById(R.id.text_status);
+        Helper.showStatus(status, booking.status);
 
         // A rejected booking shows a message instead of the steps
         boolean rejected = Constants.REJECTED.equals(booking.status);
@@ -132,6 +132,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         titleText.setText(title);
         hintText.setText(hint);
         hintText.setVisibility(number == current ? View.VISIBLE : View.GONE);
+        titleText.setTextColor(getColor(R.color.ink)); // dark title, made grey below if not reached yet
 
         if (number < current) {
             // Done: blue circle with a tick
@@ -152,15 +153,19 @@ public class BookingDetailActivity extends AppCompatActivity {
             titleText.setTextColor(color(R.color.ink_3));
         }
 
-        line.setBackgroundColor(ContextCompat.getColor(this, number < current ? R.color.brand : R.color.line));
+        line.setBackgroundColor(getColor(number < current ? R.color.brand : R.color.line));
         line.setVisibility(number == 4 ? View.GONE : View.VISIBLE);
     }
 
+    // Fills one detail row (layout/item_detail_row.xml): icon, small label, value
     private void setDetailRow(int rowId, int icon, int label, String value) {
         View row = findViewById(rowId);
-        ((ImageView) row.findViewById(R.id.image_icon)).setImageResource(icon);
-        ((TextView) row.findViewById(R.id.text_label)).setText(label);
-        ((TextView) row.findViewById(R.id.text_value)).setText(value);
+        ImageView iconView = row.findViewById(R.id.image_icon);
+        TextView labelText = row.findViewById(R.id.text_label);
+        TextView valueText = row.findViewById(R.id.text_value);
+        iconView.setImageResource(icon);
+        labelText.setText(label);
+        valueText.setText(value);
     }
 
     // Shows only the buttons that make sense for this role and status.
@@ -205,16 +210,20 @@ public class BookingDetailActivity extends AppCompatActivity {
     // Saves the new status. The live listener above then shows it.
     private void changeStatus(String newStatus) {
         Button main = findViewById(R.id.button_main);
+        Button second = findViewById(R.id.button_second);
+        // Grey out both buttons while saving, so they cannot be pressed twice
         main.setEnabled(false);
-        findViewById(R.id.button_second).setEnabled(false);
+        second.setEnabled(false);
         FirebaseFirestore.getInstance().collection(Constants.BOOKINGS).document(bookingId)
                 .update("status", newStatus)
-                .addOnCompleteListener(task -> {
+                .addOnSuccessListener(done -> {
                     main.setEnabled(true);
-                    findViewById(R.id.button_second).setEnabled(true);
-                    if (!task.isSuccessful()) {
-                        Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
-                    }
+                    second.setEnabled(true);
+                })
+                .addOnFailureListener(e -> {
+                    main.setEnabled(true);
+                    second.setEnabled(true);
+                    Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
                 });
     }
 
@@ -283,14 +292,8 @@ public class BookingDetailActivity extends AppCompatActivity {
         });
     }
 
-    // Icon of a service, also used by the home screen banner
-    public static int categoryIcon(String category) {
-        if (Constants.PLUMBING.equals(category)) return R.drawable.ic_plumbing_filled;
-        if (Constants.AC_REPAIR.equals(category)) return R.drawable.ic_ac_unit_filled;
-        return R.drawable.ic_electrical_services_filled;
-    }
-
+    // A colour from colors.xml, in the form setBackgroundTintList() and setImageTintList() need
     private ColorStateList color(int colorId) {
-        return ColorStateList.valueOf(ContextCompat.getColor(this, colorId));
+        return ColorStateList.valueOf(getColor(colorId));
     }
 }

@@ -2,6 +2,16 @@
 
 Newest first. Each entry says who decided and why.
 
+## 2026-12-09: Code made simpler for students (asked by the user)
+- The user asked for code a student can explain to the teacher, without extra "production" parts, keeping every feature and the same UI.
+- `FormHelper.java` and `booking/StatusChip.java` merged into one `Helper.java`, together with code that was copied in several screens: service icon, rating text ("New" or "4.5"), stat box.
+- Login helpers (`loadUserAndOpenHome`, `openHome`, `logout`) moved from `SplashActivity` to `Session`, so the Splash screen only shows the logo.
+- `item_status_step.xml` uses LinearLayouts instead of ConstraintLayout, the only layout that used it; the `constraintlayout` line left `build.gradle` (Material still brings it in internally).
+- Nested `a ? b : c ? d : e` replaced with if/else, casts like `((TextView) findViewById(...))` replaced with a variable, `this::showMenu` with `v -> showMenu(v)`, `ContextCompat.getColor` with `getColor`.
+- Unused resources removed: 8 icons, `font/jakarta.xml`, 5 unused values.
+- Fixed on the way: on a live update a step title (e.g. "Accepted") stayed grey after the step was reached.
+- Kept on purpose, because removing them would break something: `Session.isMissing` (app reopened after Android closed it), live listeners, the rating batch, `Locale.US` in number and date formats.
+
 ## 2026-11-27: Firebase connected (decided by the user)
 - Project `profix-c2252` (the user's Google account), Firestore in test mode until `firestore.rules` is published. `google-services.json` is in `android/app/`.
 - `TempDatabase.java` is gone. Login and register use Firebase Authentication; the profile is read from `users/{uid}` into `Session.user`. Lists use one `whereEqualTo` query and sort on the phone, so no Firestore indexes are needed.

@@ -3,7 +3,6 @@
 <resources>
     <!-- Brand: the sky blue of the presentation, darkened so white text on it is readable -->
     <color name="brand">#0369A1</color>
-    <color name="brand_pressed">#075985</color>
     <color name="brand_soft">#E0F2FE</color>
     <color name="brand_ink">#075985</color>
     <color name="on_brand_tile">#26FFFFFF</color>  <!-- white at 15%, for tiles on the blue banner -->

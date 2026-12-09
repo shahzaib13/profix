@@ -15,10 +15,9 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.profix.app.Constants;
-import com.profix.app.FormHelper;
+import com.profix.app.Helper;
 import com.profix.app.R;
 import com.profix.app.Session;
-import com.profix.app.SplashActivity;
 import com.profix.app.model.User;
 
 /**
@@ -55,7 +54,7 @@ public class RegisterActivity extends AppCompatActivity {
         phoneInput = findViewById(R.id.input_phone);
         emailInput = findViewById(R.id.input_email);
         passwordInput = findViewById(R.id.input_password);
-        FormHelper.clearErrorWhenTyping(nameLayout, phoneLayout, emailLayout, passwordLayout);
+        Helper.clearErrorWhenTyping(nameLayout, phoneLayout, emailLayout, passwordLayout);
 
         registerButton = findViewById(R.id.button_register);
         registerButton.setOnClickListener(v -> register());
@@ -86,7 +85,7 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        FormHelper.setLoading(registerButton, true, R.string.create_account);
+        Helper.setLoading(registerButton, true, R.string.create_account);
 
         // 1. Create the login in Firebase Authentication
         FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password)
@@ -102,13 +101,13 @@ public class RegisterActivity extends AppCompatActivity {
                     FirebaseFirestore.getInstance().collection(Constants.USERS).document(user.id).set(user)
                             .addOnSuccessListener(done -> {
                                 Session.user = user;
-                                SplashActivity.openHome(this, user);
+                                Session.openHome(this, user);
                             })
                             .addOnFailureListener(e -> showError());
                 })
                 .addOnFailureListener(e -> {
                     if (e instanceof FirebaseAuthUserCollisionException) {
-                        FormHelper.setLoading(registerButton, false, R.string.create_account);
+                        Helper.setLoading(registerButton, false, R.string.create_account);
                         emailLayout.setError(getString(R.string.error_email_taken));
                     } else {
                         showError();
@@ -117,7 +116,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void showError() {
-        FormHelper.setLoading(registerButton, false, R.string.create_account);
+        Helper.setLoading(registerButton, false, R.string.create_account);
         Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show();
     }
 }

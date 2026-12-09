@@ -2,7 +2,6 @@ package com.profix.app.customer;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -13,9 +12,10 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
-import com.profix.app.Constants;
-import com.profix.app.R;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.profix.app.Constants;
+import com.profix.app.Helper;
+import com.profix.app.R;
 import com.profix.app.model.Review;
 import com.profix.app.model.Technician;
 
@@ -72,28 +72,30 @@ public class TechnicianProfileActivity extends AppCompatActivity {
 
     private void showTechnician() {
         Technician t = technician;
-        ((TextView) findViewById(R.id.text_avatar)).setText(t.name.substring(0, 1));
-        ((TextView) findViewById(R.id.text_name)).setText(t.name);
-        ((TextView) findViewById(R.id.text_category_area)).setText(getString(R.string.category_in_area, t.category, t.area));
+        TextView avatar = findViewById(R.id.text_avatar);
+        TextView name = findViewById(R.id.text_name);
+        TextView categoryArea = findViewById(R.id.text_category_area);
+        avatar.setText(t.name.substring(0, 1));
+        name.setText(t.name);
+        categoryArea.setText(getString(R.string.category_in_area, t.category, t.area));
 
-        String rating = t.reviewCount == 0 ? getString(R.string.new_technician)
-                : String.format(Locale.US, "%.1f", t.averageRating());
+        // Three stat boxes: rating, experience, rate
         String reviews = getResources().getQuantityString(R.plurals.review_count, t.reviewCount, t.reviewCount);
-        setStat(R.id.stat_rating, rating, reviews.replace("(", "").replace(")", ""));
-        setStat(R.id.stat_experience, getResources().getQuantityString(R.plurals.experience_short, t.experienceYears, t.experienceYears), getString(R.string.experience_label));
-        setStat(R.id.stat_rate, getString(R.string.price, t.rate), t.rateType);
+        reviews = reviews.replace("(", "").replace(")", ""); // "(3 reviews)" -> "3 reviews"
+        String experience = getResources().getQuantityString(R.plurals.experience_short, t.experienceYears, t.experienceYears);
+        Helper.setStat(findViewById(R.id.stat_rating), Helper.ratingText(this, t), reviews);
+        Helper.setStat(findViewById(R.id.stat_experience), experience, getString(R.string.experience_label));
+        Helper.setStat(findViewById(R.id.stat_rate), getString(R.string.price, t.rate), t.rateType);
+
+        // A gold star in front of the rating
         TextView ratingValue = findViewById(R.id.stat_rating).findViewById(R.id.text_value);
         ratingValue.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_star_gold, 0, 0, 0);
 
+        // The "About" card only when the technician wrote something
         boolean hasAbout = t.about != null && !t.about.isEmpty();
         findViewById(R.id.card_about).setVisibility(hasAbout ? View.VISIBLE : View.GONE);
-        ((TextView) findViewById(R.id.text_about)).setText(t.about);
-    }
-
-    private void setStat(int statId, String value, String label) {
-        View stat = findViewById(statId);
-        ((TextView) stat.findViewById(R.id.text_value)).setText(value);
-        ((TextView) stat.findViewById(R.id.text_label)).setText(label);
+        TextView about = findViewById(R.id.text_about);
+        about.setText(t.about);
     }
 
     // Adds one row per review (item_review.xml) into the reviews card.
@@ -107,16 +109,24 @@ public class TechnicianProfileActivity extends AppCompatActivity {
         SimpleDateFormat format = new SimpleDateFormat("d MMM", Locale.US);
         for (int i = 0; i < reviews.size(); i++) {
             Review r = reviews.get(i);
-            View row = LayoutInflater.from(this).inflate(R.layout.item_review, list, false);
-            ((TextView) row.findViewById(R.id.text_avatar)).setText(r.customerName.substring(0, 1));
-            ((TextView) row.findViewById(R.id.text_name)).setText(r.customerName);
-            ((RatingBar) row.findViewById(R.id.rating_stars)).setRating(r.stars);
-            ((TextView) row.findViewById(R.id.text_date)).setText(format.format(new Date(r.createdAt)));
+            View row = getLayoutInflater().inflate(R.layout.item_review, list, false);
+
+            TextView avatar = row.findViewById(R.id.text_avatar);
+            TextView name = row.findViewById(R.id.text_name);
+            RatingBar stars = row.findViewById(R.id.rating_stars);
+            TextView date = row.findViewById(R.id.text_date);
             TextView comment = row.findViewById(R.id.text_comment);
+
+            avatar.setText(r.customerName.substring(0, 1));
+            name.setText(r.customerName);
+            stars.setRating(r.stars);
+            date.setText(format.format(new Date(r.createdAt)));
             comment.setText(r.comment);
             comment.setVisibility(r.comment.isEmpty() ? View.GONE : View.VISIBLE);
+
             // No line under the last review
-            row.findViewById(R.id.view_divider).setVisibility(i == reviews.size() - 1 ? View.INVISIBLE : View.VISIBLE);
+            boolean isLast = i == reviews.size() - 1;
+            row.findViewById(R.id.view_divider).setVisibility(isLast ? View.INVISIBLE : View.VISIBLE);
             list.addView(row);
         }
     }

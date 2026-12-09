@@ -1,5 +1,6 @@
 package com.profix.app.adapter;
 
+import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,9 +12,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.profix.app.Constants;
+import com.profix.app.Helper;
 import com.profix.app.R;
 import com.profix.app.booking.BookingDetailActivity;
-import com.profix.app.booking.StatusChip;
 import com.profix.app.model.Booking;
 
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
         this.forTechnician = forTechnician;
     }
 
+    // Replaces the list on screen.
     public void setBookings(List<Booking> newList) {
         bookings = newList;
         notifyDataSetChanged();
@@ -47,19 +49,26 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Booking b = bookings.get(position);
-        String otherPerson = forTechnician ? b.customerName : b.technicianName;
+        Context context = holder.itemView.getContext();
 
-        holder.icon.setImageResource(BookingDetailActivity.categoryIcon(b.category));
-        holder.title.setText(holder.itemView.getContext().getString(R.string.booking_row_title, b.category, otherPerson));
-        holder.when.setText(holder.itemView.getContext().getString(R.string.date_time_value, b.date, b.time));
+        String otherPerson;
+        if (forTechnician) {
+            otherPerson = b.customerName;
+        } else {
+            otherPerson = b.technicianName;
+        }
+
+        holder.icon.setImageResource(Helper.categoryIcon(b.category));
+        holder.title.setText(context.getString(R.string.booking_row_title, b.category, otherPerson));
+        holder.when.setText(context.getString(R.string.date_time_value, b.date, b.time));
         holder.problem.setText(b.problem);
-        StatusChip.show(holder.status, b.status);
+        Helper.showStatus(holder.status, b.status);
 
         // Tapping a row opens the booking
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(v.getContext(), BookingDetailActivity.class);
+            Intent intent = new Intent(context, BookingDetailActivity.class);
             intent.putExtra(Constants.EXTRA_BOOKING_ID, b.id);
-            v.getContext().startActivity(intent);
+            context.startActivity(intent);
         });
     }
 
@@ -68,6 +77,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
         return bookings.size();
     }
 
+    // Holds the views of one row, so findViewById runs only once per row.
     static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView icon;
         TextView title, when, problem, status;
